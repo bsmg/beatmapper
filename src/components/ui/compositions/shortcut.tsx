@@ -15,7 +15,7 @@ function resolveIcon(code: string) {
 			return <Mouse key={code} activeButton={code.toLowerCase()} />;
 		}
 		default: {
-			return <Kbd key={code}>{formatHotkey(code, { style: "text" })}</Kbd>;
+			return <Kbd key={code}>{formatHotkey(code, { style: "mixed" })}</Kbd>;
 		}
 	}
 }

@@ -1,7 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { type ComponentProps, forwardRef } from "react";
 
-import * as ContentComponents from "$/components/docs/content";
 import { MDX } from "$/components/ui/atoms";
 import { AnchorLink, Shortcut } from "$/components/ui/compositions";
 import { styled } from "$:styled-system/jsx";
@@ -15,7 +14,6 @@ const PROSE_MDX_COMPONENTS: MDXComponents = {
 		</DocsMedia>
 	)),
 	Shortcut,
-	...ContentComponents,
 };
 
 /**

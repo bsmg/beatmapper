@@ -1,6 +1,6 @@
 import { useHotkey } from "@ark-ui/react/hotkeys";
 import { useMatchRoute, useNavigate, useParams } from "@tanstack/react-router";
-import { BookOpenIcon, BoxIcon, DownloadIcon, HomeIcon, ListIcon, PlayIcon, SettingsIcon, ZapIcon } from "lucide-react";
+import { BookOpenIcon, BoxIcon, DownloadIcon, HomeIcon, KeyboardIcon, ListIcon, PlayIcon, SettingsIcon, ZapIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 
 import { AppSettingsForm, ExportMapForm } from "$/components/app/forms";
@@ -52,13 +52,13 @@ function EditorSidebar() {
 
 	useHotkey({ scopes, category, label: "Download Map", hotkey: "Mod+P", action: () => triggerDownload() });
 
+	const { trigger: triggerHotkeys } = usePrompt({
+		title: "Active Hotkeys",
+		render: () => <AppHotkeys />,
+	});
 	const { trigger: triggerSettings } = usePrompt({
 		title: "App Settings",
 		render: () => <AppSettingsForm />,
-	});
-	const { trigger: triggerHotkeys } = usePrompt({
-		title: "App Hotkeys",
-		render: () => <AppHotkeys />,
 	});
 
 	useHotkey({ scopes, category, label: "View Settings", hotkey: "Mod+,", action: () => triggerSettings() });
@@ -113,6 +113,13 @@ function EditorSidebar() {
 						</Button>
 					)}
 				</Sidebar.Item>
+				<Sidebar.Item tooltip="Hotkeys" icon={KeyboardIcon} active={false}>
+					{(children) => (
+						<Button unstyled onClick={triggerHotkeys} tabIndex={0}>
+							{children}
+						</Button>
+					)}
+				</Sidebar.Item>
 				<Sidebar.Item tooltip="Settings" icon={SettingsIcon} active={false}>
 					{(children) => (
 						<Button unstyled onClick={triggerSettings} tabIndex={0}>
@@ -122,7 +129,7 @@ function EditorSidebar() {
 				</Sidebar.Item>
 				<Sidebar.Item tooltip="Documentation" icon={BookOpenIcon}>
 					{(children) => (
-						<RouterLink to="/docs/$" params={{ _splat: "welcome" }} replace={true} tabIndex={0}>
+						<RouterLink to="/docs/$" params={{ _splat: "welcome" }} tabIndex={0}>
 							{children}
 						</RouterLink>
 					)}
