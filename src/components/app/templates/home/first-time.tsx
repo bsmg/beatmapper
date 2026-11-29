@@ -3,7 +3,7 @@ import { CirclePlusIcon, DownloadIcon, PackageOpenIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { default as heroVideo } from "$/assets/videos/hero-video.mp4";
-import { default as demoFileUrl } from "$/assets/zip/demo-map.zip?url";
+import { default as demoFileUrl } from "$/assets/zip/Tr14.zip?url";
 import { CreateMapForm, ImportMapForm } from "$/components/app/forms";
 import { Button, Heading, usePrompt } from "$/components/ui/compositions";
 import { addSongFromFile } from "$/store/actions";
@@ -48,7 +48,7 @@ function FirstTimeHome() {
 			<VStack gap={6}>
 				<Heading rank={2}>Get started now</Heading>
 				<Wrap gap={4}>
-					<OptionColumn icon={PackageOpenIcon} title="Try a demo map" description="Take the editor for a test-drive with some surprisingly good public-domain dubstep">
+					<OptionColumn icon={PackageOpenIcon} title="Try a demo map" description="Take the editor for a test-drive with a ready-made map file">
 						<Button variant="solid" size="md" loading={isLoadingDemo} onClick={handleDemoClick}>
 							Start mapping
 						</Button>
