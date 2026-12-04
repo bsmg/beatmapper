@@ -7,21 +7,17 @@ prev: manual/notes
 next: manual/preview
 ---
 
-The "Beatmap" view covers everything you physically interact with in-game: the blocks you hit, the mines you avoid hitting, and the obstacles you dodge. 
+The "Beatmap" view covers everything you physically interact with in-game: the blocks you hit, the mines you avoid hitting, and the obstacles you dodge.
 But there's another big component to individual maps: events!
 
-The "Lightshow" view lets you customize the lighting and ring motion. These background elements are responsible for a surprisingly big part of the map's look and feel.
-
-To navigate to the "Lightshow" view, click the sun-shaped icon in the left sidebar:
-
-![](../../../media/images/events-view-icon.png)
-
-The "Lightshow" view takes inspiration from MIDI piano rolls in audio editing software. It looks like this:
+The "Lightshow" view lets you customize the components of your map that are _not_ directly interactable by the player, such as lighting and other gameplay effects.
+These background elements are responsible for a surprisingly big part of your map's look and feel, and are arguably just as important for creating a high-quality gameplay experience.
 
 ![](../../../media/images/events-view.png)
 
-> This view can look a little weird/overwhelming, especially if you're coming from another mapping editor like ChroMapper or the official level editor. 
-> Once you get the hang of it, though, this interface will let you create beautiful, advanced lighting patterns really quickly and easily. Give it a chance!
+As you can tell, this view takes inspiration from common 2D-based audio editing and sequencing software.
+This can be a little weird/overwhelming at first, especially when you're more used to the typical 3D-based layouts from other editors.
+But once you get the hang of it, this interface will let you create beautiful lighting patterns really quickly and easily.
 
 ## Understanding the Interface
 
@@ -31,14 +27,14 @@ In Beat Saber, every component of an environment is controlled by a unique event
 - Some components have behaviors that can be controlled with a provided "value", like the speed of the side lasers.
 - Some components have premade effects that can be "triggered" on-demand, like the rotation and zoom effects for cascading ring trails.
 
-In Beatmapper's "Lightshow" view, every event type gets its own **track**. A track is a horizontal row that displays the events over a given period of time. 
+Every event type has its own dedicated **track**. A track is a horizontal row that displays the events over a given period of time.
 For example, the "Ring Rotation" track represents every event as a green vertical bar.
 
-The "Lightshow" view collects all environments tracks in a **table**. The table shows a specific **window** of time, measured in beats. 
+The "Lightshow" view collects all available tracks for the environment in a **table**. The table shows a specific **window** of time, measured in beats.
 In the screenshot above, we see beats 0 through 8, since we're editing the very first section of the song.
 
-A thick vertical yellow bar represents the song's current position. 
-When you press <Shortcut>Space</Shortcut> to play the song, the yellow bar moves through the window, and will automatically advance to the next window:
+A thick vertical yellow bar represents the song's current position.
+When you toggle playback, the yellow bar moves through the window, and will automatically advance to the next window once it reaches the rightmost edge of the viewport:
 
 ![](../../../media/images/event-cursor.gif)
 
@@ -50,93 +46,105 @@ This white bar tracks the mouse position, but it snaps to the nearest "snapping 
 
 ![](../../../media/images/snap-interval.png)
 
-Finally, above the tracks you'll find a suite of **controls**. These controls change what happens when you interact with the tracks. We'll learn more about them below.
+Above the tracks you'll find a suite of **controls**. These controls change what happens when you interact with the tracks. We'll learn more about them below.
 
 ![](../../../media/images/event-controls.png)
 
-## Navigating Time
+### Navigating Time
 
 As you play the song, the window automatically advances when the song's position passes the current window. There are much more convenient ways to jump around though!
 
-First, many of the tricks you learned in the "Beatmap" view will carry over. 
-You can scrub the waveform, scroll with the mousewheel or arrow keys to seek forwards and backwards, and use the <Shortcut>J</Shortcut> key to jump to a specific point.
+First, many of the tricks you learned in the "Beatmap" view will carry over. You can scrub the waveform, seek forwards and backwards, and jump to specific points.
 
-The media keys on either side of the "play" button take on a slightly different role in this view, though. The "next" button will automatically jump to the next window; 
-If you're looking at beats 0-16, one press of the button will show you beats 16-32. The "previous" button rewinds to the start of the current window, and repeated presses will jump to previous windows.
+The notable difference is how window actions are calculated. In this view, the "window" represents the visible range of beats displayed within the grid itself.
+For example, if you're looking at beats 0-16, moving to the next window will show you beats 16-32, and vice versa.
 
-> [!tip]
-> For those of us old enough to remember how CD players work, it works the same way; 
-> the "previous" button rewinds the current window, or jumps to the previous one if you're close to the beginning already.
-
-Finally, you can click within the beat numbers along the top to scrub the current window:
+You can also click within the beat numbers along the top to scrub the current window:
 
 ![](../../../media/images/event-header.gif)
-
-### Zooming
 
 You can also change the size of the window using the **zoom buttons**. These are found on the right edge of the controls:
 
 ![](../../../media/images/event-zoom-controls.gif)
 
-This changes the number of beats that fit in the window. You can zoom out to fit 32 beats, or zoom in to fit as few as 4 beats in the window. 
-You can use the keyboard shortcuts <Shortcut separator="&">- & +</Shortcut>.
+This changes the number of beats that fit in the window. You can zoom out to fit 32 beats, or zoom in to fit as few as 4 beats in the window.
 
 ## Event Tracks
 
-Beatmapper supports a variety of event types, and they're a little distinct in how they function.
+Each collection of events is categorized into a dedicated **track**. Beatmapper supports a variety of track types, and they're vastly distinct in how they function.
 
 ### Light Tracks
 
 ![](../../../media/images/light-event-track.png)
 
-**Light** tracks control illumination - they're responsible for turning lighting components on and off, and altering their color and brightness. 
+"Light" events control illumination - they're responsible for turning lighting components on and off, and altering their color and brightness.
 
-In Beatmapper, you control these lights by adding "Light" events.
-A Light event is represented by a vertical pill that takes on the characteristics of the effect it produces.
-
-The number displayed on the a Light event represents its brightness value. A value of 1 will display a light at full brightness, while a value of 0 will turn the light off. 
+The number displayed on the a Light event represents its brightness value. A value of 1 will display a light at full brightness, while a value of 0 will turn the light off.
 Any values above 1 will make the light illuminate with more intensity.
 
-One last unique feature of these tracks: some events may produce a "background box" that indicates the current track status.
+These events may produce a "background box" that indicates the current status of the track, specifically the active color and brightness level.
 For example, below you can see a translucent red box between the on and off events:
 
-!['On', 'Flash', and 'Transition' events leave the light on, so they create a background box afterwards.](../../../media/images/light-event-types.png)
+!["On", "Flash", and "Transition" events leave the light on, so they create a background box afterwards.](../../../media/images/light-event-types.png)
 
 ### Trigger Tracks
 
 ![](../../../media/images/trigger-event-track.png)
 
-**Trigger** tracks will produce effects on-demand for specific components. 
+"Trigger" events produce unique effects on-demand for specific components.
 You can think of them like a button: you can press that button whenever you like, but that's the extent of the control you have.
 
-For example: in Beat Saber's default environment, there are two sets of rings that extend into the distance. 
+For example: in Beat Saber's default environment, there are two sets of rings that extend into the distance.
 These events will trigger "ring rotation" and "ring zoom" effects on those structures.
 
 ### Value Tracks
 
 ![](../../../media/images/value-event-track.png)
 
-**Value** tracks operate similarly to Trigger events, but allow you to define an associated value for its produced effect.
+"Value" tracks operate similarly to Trigger events, but allow you to declare an associated value parameter to incorporate for the produced effect.
 
 For example: in Beat Saber's default environment, the two "side lasers" can have their speed controlled using a Value track.
-Lasers with a speed of 0 won't move at all, and increasing the value will subsequently increase the rotational speed of the lasers.  
+Lasers with a speed of 0 won't move at all, and increasing the value will subsequently increase the rotational speed of the lasers.
 
+> [!note]
 > Decimals are not supported for value events; the value defined for an event must be an integer starting from 0.
 
 ### Color Boost Tracks
 
 ![](../../../media/images/boost-event-track.png)
 
-**Color Boost** tracks will allow you to swap between two distinct sets of light colors, each of which are derived from your active color scheme.
+"Color Boost" tracks will allow you to swap between two distinct sets of light colors, each of which are derived from your active color scheme.
 
 A value of 1 will enable the color boost effect, whereas a value of 0 will disable it.
 
-When the color boost effect is active, any light events placed after that point will change into their respective boost colors. 
+When the color boost effect is active, any light events placed after that point will change into their respective boost colors.
 This effect will also be reflected in the interpolations for background boxes.
 
 > [!tip]
 > For environments that do not support boost colors (or simply do not have them defined in their color scheme), these events will not produce a noticeable effect.
 > However, players will still be able to experience any color boost effects for your map if they override the map's chosen environment or color scheme with one that has defined boost colors.
+
+### NJS Change Tracks
+
+![](../../../media/images/njs-event-track.png)
+
+"NJS Change" tracks allow you to dynamically change the _Jump Speed_ of the beatmap at defined points.
+If you're unfamiliar, this value controls the speed at which objects move along the track and reach the player.
+
+> [!warning]
+> This track is unique compared to other tracks, in that these events produce effects for _interactable objects_ rather than the cosmetic lightshow.
+> As a result, these events will always be _uniquely_ tracked for each beatmap difficulty, regardless of whether they explicitly share lightshow data.
+
+The value of an NJS event is relative to the base NJS set for the beatmap (the visual number displayed represents the computed value).
+This means that changing the base NJS of the beatmap will automatically compute new values across the entire collection.
+
+These events function similarly to "Transition" light events, in that they can interpolate the current NJS value based on the value of the previous event.
+However, unlike transition events, interpolation is controlled by their assigned [_easing_](https://easings.net) type,
+which can offer a greater degree of customizability in the types of effects you can produce.
+
+These events also support an optional "extend" flag, as indicated by a rightward-facing arrow rather than a numeric value.
+When this flag is enabled, these events will ignore their defined value/easing and "extend" the current value as derived from the previous event.
+This is incredibly useful for altering the starting point for interpolation or delaying effects without having to manually reference or update two sets of values.
 
 ## Placing and Modifying Events
 
@@ -145,33 +153,43 @@ Clicking on a track will place an event at the current cursor position (the whit
 The height at where you click relative to the track will determine the values associated with particular event types:
 
 - For Light tracks, the height will determine the brightness of the event, from a range of 0 to 1 with a step of 0.5.
+- For Trigger tracks, the height produces no effect, as these event types are not affected by value whatsoever.
 - For Value tracks, the height will determine the value of the event, from a range of 0 to 8 with a step of 1.
 - For Color Boost tracks, the height will determine whether the color boost effect is enabled.
+- For NJS Change tracks, the height produces no effect, and all newly-placed events will use a relative value of 0.
 
-You can also adjust the value for both of these event types by hovering over an event, holding <Shortcut>option</Shortcut>, and scrolling forwards/backwards.
+NJS events have another unique capability in this aspect, in that holding down <Shortcut>Alt</Shortcut> will enable the "extend" flag for newly-placed events.
+
+You can also adjust the value for both of these event types by hovering over an event, holding <Shortcut>Alt</Shortcut>, and scrolling forwards/backwards.
 Updating the value in this manner will allow you to set values above the upper limit or at greater precision (in the case of Light events).
 
 Right clicking an event will delete it, similar to the "Beatmap" view.
 
-### Customizing Lighting Events
+### Customizing Effects
 
-For lighting tracks, you can select the _color_ and _type_ of the lighting event. 
-By default, clicking a lighting track will turn a red light on, but you can modify the color and type through the controls at the top:
+For "Light" tracks, you can select the _color_ and _effect_ of the lighting event.
+By default, clicking a lighting track will turn a red light on, but you can modify the color and effect through the controls at the top:
 
 ![In this case, blue flash events will be created on click](../../../media/images/light-track-controls.png)
 
 Manually clicking the controls is tedious, so it is recommended to use the keyboard shortcuts:
 
-- For color, you can use <Shortcut>r</Shortcut> to select red lighting, and <Shortcut>b</Shortcut> to select blue lighting.
-- For event types, you can use the numbers <Shortcut separator=" to ">1 to 4</Shortcut> (<Shortcut>1</Shortcut> for on, <Shortcut>2</Shortcut> for off, etc), 
-  or you can use <Shortcut>tab</Shortcut> and <Shortcut>shift+tab</Shortcut> to toggle between tools.
+- For color, you can use <Shortcut separator="/">1/2/3</Shortcut> to swap between "Primary", "Secondary", and "White".
+- For effect, you can use <Shortcut separator="/">Q/W/E</Shortcut> to swap between "Off", "Transition", and "On". You can also use a combination of <Shortcut>Q+W</Shortcut> for "Fade" and <Shortcut>W+E</Shortcut> for "Flash".
 
-> [!note]
-> More information about shortcuts can be found on the [keyboard shortcuts](/docs/shortcuts) page.
+For "NJS Change" tracks, the selected effect determines the _easing_ type for newly-placed events. You can use the following table as a reference:
+
+| Effect     | Easing Type |
+| ---------- | ----------- |
+| Off        | None        |
+| Fade       | OutQuad     |
+| Transition | InOutQuad   |
+| Flash      | InQuad      |
+| On         | Linear      |
 
 ### Bulk Placement
 
-For all tracks, you can quickly place multiple events by clicking and dragging:
+Across all tracks, you can quickly place multiple events by clicking and dragging:
 
 ![](../../../media/images/bulk-place-events.gif)
 
@@ -179,102 +197,102 @@ Note that the rate at which events are placed depends on the current _snapping i
 
 ![](../../../media/images/strobe-workflow.gif)
 
-## Edit Modes
+### Edit Modes
 
 There are two editing modes: **Placement** and **Selection**. So far, we've been using Placement mode.
 
-Placement mode works great for quickly placing events, but it's not so great for making bulk edits. 
+Placement mode works great for quickly placing events, but it's not so great for making bulk edits.
 While you _can_ click on events one at a time to select them, or right-click to delete, it's not the most expedient.
 
-**Selection mode** turns your cursor into a crosshair, and it lets you draw boxes to select all events within its perimeter:
+**Selection mode** turns your cursor into a crosshair, and it lets you draw boxes to select all events within its perimeter.
+As in the notes view, selected events will glow yellow to indicate their status.
 
 ![](../../../media/images/selection-box.gif)
 
-As in the notes view, events can be selected, and selected events glow yellow to indicate their status.
+> [!tip]
+> You can also hold down the <Shortcut>Shift</Shortcut> key to toggle "selection" mode more naturally.
 
-You can toggle between Placement and Selection mode through the "Edit Mode" control, or through their keyboard shortcuts: 
-
-- <Shortcut>a</Shortcut> for Placement mode
-- <Shortcut>s</Shortcut> for Selection mode.
-
-## Managing Selections
-
-Armed with the Selection mode box tool, we can quickly select groups of events. Let's look at how we can use selections to our advantage.
-
-Sometimes we simply want to erase a section. We can do this by pressing <Shortcut>delete</Shortcut> - all selected events will be removed.
-
-We can also cut, copy, and paste selections using the typical shortcuts. This is an effective way to move groups of events around (cut -> paste), or repeat a set of events (copy -> paste).
-
-> [!note]
-> Pasting is based on the mouse's cursor position, the thin white line, and _not_ the thick yellow line indicating the song's position. 
-> This gives you much greater control to quickly paste repeated sections.
-
-If you want to un-select all events, you can press the <Shortcut>escape</Shortcut> key. You can also select all _visible_ events by using <Shortcut>mod+a</Shortcut>.
-
-> [!note]
-> The "Select all" shortcut is slightly different between views; 
-> in the "Beatmap" view, "Select all" selects all entities across the entire map, 
-> whilst in the "Lightshow" view, it only selects events within the current window, visible on-screen.
-
-When using the selection box, the active selection will be cleared automatically when a new selection is being made. 
-Alternatively, you can keep the contents of previous selections by holding down the <Shortcut>meta</Shortcut> key when making a new selection.
+When using the selection box, the active selection will be cleared automatically when a new selection is being made.
+If you want to preseve the contents of previous selections, simply hold down the <Shortcut>Mod</Shortcut> key when making a new selection:
 
 ![](../../../media/images/join-event-selection.gif)
 
-## Locks
+### Managing Selections
 
-After spending dozens of hours lighting maps in Beatmapper, I found two things kept annoying me. Locks are an optional feature you can use to address these situations.
+When events are selected, new controls will appear at the top of the event grid, which should look very familiar:
+
+![](../../../media/images/event-selection-controls.png)
+
+- The first button in the "Selection" group will mirror the color of all selected light events between the "Primary" and "Secondary" colors.
+- The two arrow buttons will nudge all selected events forwards/backwards in time based on the current snap interval.
+- The next button opens the "property editor" for modifying the shared properties of all selected events.
+- The last button in the "Selection" group simply deletes all selected events.
+
+We can also undo and redo history, as well as cut/copy/paste selections from the clipboard using the same familiar shortcuts.
+
+> [!note]
+> As a reminder, pasting is based on the mouse's cursor position, the thin white line, and _not_ the thick yellow line indicating the song's position.
+> This gives you much greater control to quickly paste repeated sections.
+
+If you want to un-select all events, you can press the <Shortcut>Escape</Shortcut> key. You can also select all _visible_ events by using <Shortcut>Mod+A</Shortcut>.
+
+> [!note]
+> The "Select all" shortcut is slightly different between views;
+> in the "Beatmap" view, "Select all" selects all entities across the entire map,
+> whilst in the "Lightshow" view, it only selects events within the current window that are explicitly visible on-screen.
+
+## Event Controls
+
+We have a few more controls available within the "Lightshow" view that are worth mentioning, as they offer lots of utility and convenience for your general user experience.
 
 ### Window Lock
 
 Normally, when playing a song, you want it to advance automatically from one window to the next when the song reaches the end of the current window.
-
 Sometimes, you'll be editing something right at the tail end of the window, and it'll be annoying to constantly jump back to the previous window to re-listen to a section.
 
 The "event window lock" loops playback within the current view of events, so the window no longer automatically advances:
 
 ![](../../../media/images/event-window-lock.gif)
 
-You can toggle it on or off with the <Shortcut>z</Shortcut> key.
-
 ### Mirror Lock
 
-Certain environments feature symmetrical components, such as left and right lasers, where you may want to operate on these tracks at the same time. 
+Certain environments feature symmetrical components, such as left and right lasers, where you may want to operate on these tracks at the same time.
 After all, it can be tedious recreating laser events and speeds twice for each side.
 
-The "laser lock" will colorize every track based on whether it has an associated symmetrical neighbor, 
+The "laser lock" will colorize every track based on whether it has an associated symmetrical neighbor,
 and any actions you make in one track will be copied to its corresponding symmetrical track.
 
 ![](../../../media/images/event-mirror-lock.png)
 
-You can toggle it on or off with the <Shortcut>x</Shortcut> key.
+### Track Visibility
 
-## Track Visibility
-
-By default, Beatmapper displays all supported event tracks for a particular environment, but in some cases you may want to limit the number of visible tracks to a subset of what's available, 
+By default, Beatmapper displays all supported event tracks for a particular environment, but in some cases you may want to limit the number of visible tracks to a subset of what's available,
 either to improve performance in-editor or help with clarity on environments that feature a substantial number of tracks.
 
 The "Track Visibility" button next to the timeline is our solution for this problem, where you can toggle the visibility of each available basic event track within the editor view:
 
 ![](../../../media/images/track-visibility.png)
 
-You can toggle each track individually, or alternatively use the buttons at the top to filter specific subsets of tracks based on their role within the environment.
+You can toggle each track individually, or alternatively use the buttons at the top to filter specific subsets of basic tracks based on their role within the environment.
 
-## Integrated Previews
+## Status Bar Controls
 
-It takes a while to build up an intuition to be able to picture what a "Flash" event on the "Back laser" track looks like. 
-Fortunately, Beatmapper makes it possible to preview your lighting events!
-
-At the very bottom of the editor, you'll see a toggle and a couple sliders:
+Finally, just like with the "Beatmap" view, you'll see some additional controls at the bottom-left of the status bar:
 
 ![](../../../media/images/event-status-bar.png)
 
-The first toggle enables the lightshow visualization. This allows you to view the lights at the same time as you edit the grid!
+The set of indicators represent the total counts for each associated event type: basic events, color boost events, and NJS events.
+
+The switch allows you to toggle a visualization of the environment and all interactive objects within your beatmap.
+This allows you to reference your effects in a real-time near-accurate simulation as you're editing.
 
 ![](../../../media/images/event-preview.gif)
 
-The sliders beside this toggle allow you to customize the height of each row, and how see-through the event grid is:
+> [!note]
+> This setting is disabled by default due to performance concerns, but you can always navigate to the Preview view as necessary if the integrated preview is too resource-intensive.
+
+The sliders beside this toggle allow you to customize the height and opacity of tracks within the event grid:
 
 ![](../../../media/images/event-track-controls.gif)
 
-These configuration options will hopefully make it easier to find an arrangement that works for monitors of all sizes.
+These options will hopefully make it easier to find an arrangement that works for monitors of all shapes and sizes.

@@ -7,71 +7,87 @@ prev: manual/intro
 next: manual/notes
 ---
 
-After either creating or importing your first map, you'll find yourself in the editor. Here's how it's laid out:
+After creating or importing your first map, you'll find yourself in the editor. Here's how it's laid out:
 
 ![](../../../media/images/annotated-view.png)
 
 ## Main View
 
-The **main view** contains the content for the currently-selected tab. By default, we land on the "Beatmap" view. 
-We'll learn much more about all the available views in this manual, but for now it's sufficient to understand that this is where you'll do your actual mapping.
+The **main view** contains the content for the currently-selected tab. By default, we land on the "Beatmap" view.
+We'll learn much more about all the available views within later sections, but for now all you need to know is that this is where you'll do your actual mapping.
 
-In the top-right of the main view, it'll display some basic information about your map, including the cover image and song title.
+The top-left of the main view will display some basic information about your map, including the cover image and song title.
+You'll also find a dropdown with all of your available beatmaps, where you can swap between them at will,
+and a button beside it that lets you add new beatmaps directly from the main view.
 
-Below the song info, you'll find a dropdown with all of your available beatmaps, 
-where you can swap between them at will or click the button beside it to add new beatmaps directly from the main view.
+### Camera Movement
+
+By default, the camera will be facing the placement grid head-on. The main benefit of a 3D editor is the ability to move around, though!
+
+You can move the camera by holding right click and using <Shortcut separator="/">W/A/S/D</Shortcut>, while looking around with the mouse, as you might in a traditional 3D scene editor.
+You can also use <Shortcut>E</Shortcut> to rise up, and <Shortcut>Q</Shortcut> to fall down (while still holding right click).
+
+![](../../../media/images/move-camera.gif)
 
 ## Navigation Panel
 
 Below the main view, you'll find the **navigation panel**. It allows you to scrub forwards and backwards in time, trigger playback, and make customizations to navigation behavior.
 
-### Navigating Time
+### Seeking
 
-There are many ways to move through time in the song:
+The most common way to navigate around is known as "seeking". Seeking works by moving the cursor forwards or backwards by a _specific number of beats_.
 
-#### Playback Controls
+You can **scroll the mousewheel** to seek; every tick up will send you forwards by _1 step_, while the opposite direction will send you backwards.
+The distance you travel at each step is determined by the "snapping interval":
 
-In the top-center of the navigation panel, you'll find buttons for playing / pausing the track (shortcut: <Shortcut>Space</Shortcut>), 
-jumping forwards/backwards by 32 beats (<Shortcut separator="/">Page Up / Page Down</Shortcut>), and jumping straight to the beginning or end (<Shortcut separator="/">Home / End</Shortcut>).
+![](../../../media/images/snap-interval.png)
+
+You can set the denominator to any arbitrary precision value you want between 1 and the highest precision (including decimals),
+and spinning the mousewheel while holding down <Shortcut>Mod</Shortcut> will increment/decrement the precision of that step _within that interval_.
+
+> [!tip]
+> The range of hotkeys from <Shortcut>Mod+1</Shortcut> to <Shortcut>Mod+9</Shortcut> will allow you to explicitly set the denominator to the numeric value of that key.
+> It's a nice shortcut to remember if your song has multiple precisions or time signatures.
+
+### Playback Controls
+
+In the top-center of the navigation panel, you'll find buttons for playing / pausing the track and jumping forwards/backwards between large distances.
 
 ![](../../../media/images/navigation-jump-icons.png)
 
-#### Visualizer
+- The play button is self-explanatory: press once to start playback, and press again to pause playback.
+- The dual-arrow buttons will move you 1 snap interval forwards/backwards, which is useful for basic navigation using pointer/touch controls.
+  You can also hold down <Shortcut>Mod</Shortcut> and click to jump between "windows", a customizable range that divides your timeline into sections and lets you travel large distances quickly.
+- The arrow-to-line buttons will move you between markers, which include the very first/last beat of the song as well as any _bookmarks_.
+
+You'll also find more controls on the left-hand side, which open prompts for more specialized playback controls:
+
+![](../../../media/images/navigation-action-icons.png)
+
+- **Quick-Select**, which allows you to select all objects within a range of beats (2-4), a delta of beats (+6, -2), or a specific beat (3) based on the value set for the input field.
+- **Jump to Beat**, which allows you to quickly jump to any arbitrary beat on the timeline.
+- **Add Bookmark**, which allows you to place a marker on the visualizer at the cursor position, which can be used to jump to that specific beat on-demand.
+
+> [!note]
+> When you provide a range for "Quick-Select", it will _include_ any notes on the start beat, but _exclude_ any notes on the end beat.
+> While this behaviour might be a bit confusing at first, it's **much** easier to work with, since it means you can copy/paste selections end-to-end without overlaps.
+
+For maps that use the `360Degree` or `90Degree` characteristic, event more controls will be available on the right-hand side
+that allow you to rotate the active placement lane clockwise or counterclockwise from your current rotation (or quickly reset the rotation lane back to 0°).
+
+![](../../../media/images/navigation-rotation-icons.png)
+
+Maps that use the `360Degree` characteristic will allow unconstrained rotations within the entire 360° range.
+However, the `90Degree` characteristic will constrain all rotations to a fixed range (from -45° to 45°) to align with base game intentions.
+
+### Visualizer
 
 At the bottom of the view, you'll see a visualization of the loaded audio file.
 
 ![](../../../media/images/navigation-waveform.png)
 
-You can **click and drag** to scrub through the timeline, or simply click to set the current time to the corresponding point. 
+You can **click and drag** to scrub through the timeline, or simply click to set the current time to the corresponding point.
 This is probably the best way to quickly get to a specific area of the song.
-
-#### Seeking
-
-The most common way to navigate around is known as "seeking". Seeking works by moving the cursor forwards or backwards by a _specific number of beats_, which defaults to 1/2 beat.
-
-You can **scroll the mousewheel** to seek - every tick up will send you forwards by _1 increment_, while mouse-wheeling in the opposite direction will seek backwards.
-
-You can also use the arrow keys! <Shortcut>up</Shortcut> and <Shortcut>right</Shortcut> are used to go forwards, while <Shortcut>down</Shortcut> and <Shortcut>left</Shortcut> will go backward.
-
-You can change the "snapping interval", which affects how far each tick takes you.
-
-![](../../../media/images/snap-interval.png)
-
-Clicking on the dropdown will show you all available options, as well as the corresponding keyboard shortcuts:
-
-> [!tip]
-> You can also shift between snapping intervals by holding <Shortcut>mod</Shortcut> and spinning the mousewheel.
-
-### Navigating Space
-
-By default, the camera will be facing the placement grid head-on. The main benefit of a 3D editor is the ability to move around, though!
-
-You can move the camera by **holding <Shortcut>shift</Shortcut>** and **using <Shortcut>W+A+S+D</Shortcut>**, while looking around with the mouse, as you might in a first-person shooter video game. 
-You can also use <Shortcut>R</Shortcut> to rise up, and <Shortcut>F</Shortcut> to fall down (while still holding shift).
-
-![Like playing Unreal Tournament, only you can fly](../../../media/images/move-camera.gif)
-
-At any point, you can press <Shortcut>shift+backspace</Shortcut> to reset the camera's position to the default head-on view.
 
 ## Status Bar
 
@@ -79,41 +95,50 @@ Below the navigation panel, you'll find the **status bar**. It displays useful s
 
 ![](../../../media/images/status-bar.png)
 
-The fields on the left-side reflect controls that are specific to that particular view, while the fields on the right are universal to all views:
+The fields on the left-side reflect controls that are specific to that particular view (which we'll cover later for each view), while the fields on the right are universal to all views:
 
 ![](../../../media/images/navigation-status-bar.png)
 
-- Starting from the left, the first slider controls the "playback rate", or the speed at which the audio should be played.
-- The next slider controls the "volume" of the song, or how loud the audio playback should be. 
+Starting from the left, the controls are as follows:
 
-We'll explore the left-hand settings as we cover each respective view.
+- **Note tick volume**, which controls the loudness of hitsounds that are triggered when notes reach the cursor.
+- **Playback rate**, which controls the speed at which the audio should be played.
+- **Song volume**, which controls the loudness of the song audio when playback is active.
 
 ## Sidebar
 
-The **Sidebar** contains links to the 5 current views: "Beatmap", "Lightshow", "Preview", "Details", and "Download". You can hop between views using these links.
+The **Sidebar** contains shortcuts to switch between editor views: "Beatmap", "Lightshow", "Preview", and "Details", as well as some additional shortcuts located at the bottom:
 
-Crucially, the sidebar contains two other links, located at the bottom:
+- **Download**, which lets you save a copy of your current map contents to disk at any time.
+- **Hotkeys**, which display the list of active keyboard shortcuts for that particular view.
+- **Settings**, which offer user-configurable settings that let you customize editor behavior.
+- **Documentation**, which links to the documentation site, the same one you're reading from right now!
 
-- The "App Settings" dialog.
-- A link to the documentation site, the same one you're reading from right now!
+### Keyboard Shortcuts
+
+Beatmapper makes heavy use of keyboard (and mouse) shortcuts.
+You can make maps without learning any of them, but your life will be much easier if you take the time to familiarize yourself with them.
+
+We won't be covering _all_ of the available shortcuts within the user manual itself, but you can easily discover these shortcuts for yourself by clicking the corresponding button within the Sidebar to view the list of active shortcuts for the respective view.
 
 ### App Settings
-
-Click the little gear icon near the bottom of the sidebar. You should see a little popup in the middle of the window:
 
 ![](../../../media/images/settings.png)
 
 All settings for the editor are divided within the 5 available categories:
 
-- **User**: for settings that pertain to you, the user! Generally used for customizations, like listing a "username" that can autofill the mappers/lighters fields when creating a new map.
-- **Audio**: for everything audio-related, including customizing hitsounds and adjusting audio delay.
-- **Graphics**: for the visual components of the editor, such as the render scale and post-processing effects.
-- **Controls**: for everything related to hotkeys and user input, such as obstacle placement modes.
-- **Advanced**: for more advanced settings and experimental features. You probably won't need to mess with this stuff unless you *really* know what you're doing.
+- **User**, for settings that pertain to you, the user!
+- **Audio**, for everything related to audio playback.
+- **Graphics**, for the visual components of the editor.
+- **Controls**, for customizing the parameters of navigation and placement behaviors.
+- **Advanced**, for more advanced settings and experimental features. You probably won't need to mess with this stuff unless you _really_ know what you're doing.
 
-Here's a couple of useful settings you might want to know about if you're fresh:
+Here's a couple of useful settings you might want to know about if you're starting out:
 
-- Bumping down the "Render Scale" slider may improve performance if you're using a lower-end machine, 
+- The "Username" field will automatically populate mapper/lighter fields for newly-created beatmaps, which can save you some time having to populate those fields by hand.
+- Bumping down the "Render Scale" slider may improve performance if you're using a lower-end machine,
   since the setting will reduce the number of computationally-expensive objects (or dispatched updates) at once.
-- The "Processing delay" field in the "Audio" tab lets you adjust the delay of the song audio in-editor, in case the hitsounds aren't properly synced up with the music.
-  **This is not a means of syncing the audio for your map in-game**; this is purely to account for browser latency within the web editor.
+- "Navigation Window Size" will control the amount of beats travelled when triggering the windowed jump shortcuts.
+- The value set for "Highest Precision" will determine the max precision to use across all navigation and placement controls.
+  It's recommended you keep this intentionally low (no greater than 1/32), so that you don't run into floating point issues when identifying timing discrepancies.
+- "Rotation Step" controls the step distance (in degrees) for rotation controls within maps that use `360Degree` or `90Degree` characteristic.

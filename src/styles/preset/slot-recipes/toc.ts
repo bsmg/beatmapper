@@ -19,7 +19,7 @@ export const toc = defineSlotRecipe({
 			top: { base: 4 },
 			width: "100%",
 			maxHeight: { xl: "calc(100vh - 4rem)" },
-			overflowY: { xl: "auto" },
+			overflowY: { xl: "hidden" },
 			display: "flex",
 			flexDirection: "column",
 			flexBasis: { base: "auto", xl: "220px" },
