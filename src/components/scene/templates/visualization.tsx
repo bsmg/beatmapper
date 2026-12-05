@@ -15,7 +15,7 @@ import { resolveObstacleId } from "$/helpers/obstacles.helpers";
 import { resolveSliderId } from "$/helpers/sliders.helpers";
 import { deselectArc, deselectBombNote, deselectChain, deselectColorNote, deselectObstacle, removeArc, removeBombNote, removeChain, removeColorNote, removeObstacle, selectArc, selectBombNote, selectChain, selectColorNote, selectObstacle, updateArc, updateChain, updateColorNote, updateObstacle } from "$/store/actions";
 import { useAppDispatch, useAppSelector } from "$/store/hooks";
-import { selectAllVisibleArcs, selectAllVisibleBombs, selectAllVisibleChains, selectAllVisibleNotes, selectAllVisibleObstacles, selectColorScheme, selectCursorPositionInBeats, selectHighestPrecision, selectNotesEditorType, selectRenderScale, selectSnap } from "$/store/selectors";
+import { selectAllVisibleArcs, selectAllVisibleBombs, selectAllVisibleChains, selectAllVisibleNotes, selectAllVisibleObstacles, selectBeatmapById, selectColorScheme, selectCursorPositionInBeats, selectHighestPrecision, selectNotesEditorType, selectRenderScale, selectSnap } from "$/store/selectors";
 import { type App, ColorSchemeKey, ObjectType } from "$/types";
 import { cycle, roundToNearest } from "$/utils";
 import EditorBeatMarkers from "./beat-markers";
@@ -42,7 +42,9 @@ function MapVisualization({ timescale, beatDepth, surfaceDepth, interactive, ...
 	const selectedType = useAppSelector(selectNotesEditorType);
 	const cursorPositionInBeats = useAppSelector((state) => selectCursorPositionInBeats(state, sid));
 	const colorScheme = useAppSelector((state) => selectColorScheme(state, sid, bid));
+	const beatmap = useAppSelector((state) => selectBeatmapById(state, sid, bid));
 
+	const isOneSaber = useMemo(() => beatmap.characteristic === "OneSaber", [beatmap.characteristic]);
 	const cursorPosition = useMemo(() => timescale(cursorPositionInBeats), [timescale, cursorPositionInBeats]);
 
 	const notes = useAppSelector((state) => selectAllVisibleNotes(state, sid, { timescale, beatDepth, surfaceDepth, includeSpaceBeforeGrid: interactive }));
@@ -100,6 +102,7 @@ function MapVisualization({ timescale, beatDepth, surfaceDepth, interactive, ...
 		onItemDeselect: (_, id) => dispatch(deselectColorNote({ id })),
 		onItemDelete: (_, id) => dispatch(removeColorNote({ id })),
 		onItemModifyClick: (data, id) => {
+			if (isOneSaber) return;
 			return handleUpdateColor(data, id, mirrorNoteColor(data.color));
 		},
 		onItemModifyKeys: (data, id, keys) => {
@@ -171,6 +174,7 @@ function MapVisualization({ timescale, beatDepth, surfaceDepth, interactive, ...
 		onItemDeselect: (_, id) => dispatch(deselectArc({ id })),
 		onItemDelete: (_, id) => dispatch(removeArc({ id })),
 		onItemModifyClick: (data, id) => {
+			if (isOneSaber) return;
 			const color = mirrorNoteColor(data.color);
 			dispatch(updateArc({ id, changes: { color } }));
 			// if this arc is connected to any notes, update them accordingly
@@ -201,6 +205,7 @@ function MapVisualization({ timescale, beatDepth, surfaceDepth, interactive, ...
 		onItemDeselect: (_, id) => dispatch(deselectChain({ id })),
 		onItemDelete: (_, id) => dispatch(removeChain({ id })),
 		onItemModifyClick: (data, id) => {
+			if (isOneSaber) return;
 			const color = mirrorNoteColor(data.color);
 			dispatch(updateChain({ id, changes: { color } }));
 			const chainWithMatchedHeadNote = notes.find((x) => x.time === data.time && x.posX === data.posX && x.posY === data.posY);
