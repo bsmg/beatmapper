@@ -1,4 +1,4 @@
-import { HStack, styled } from "$:styled-system/jsx";
+import { styled } from "$:styled-system/jsx";
 import { hstack } from "$:styled-system/patterns";
 
 export { default as Root } from "./root";

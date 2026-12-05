@@ -1,4 +1,4 @@
-import { type ComponentProps, Fragment, type MouseEvent, memo, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, Fragment, type MouseEvent, memo, useMemo, useState } from "react";
 
 import { Button } from "$/components/ui/compositions";
 import type { App } from "$/types";

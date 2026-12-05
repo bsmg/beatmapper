@@ -17,7 +17,7 @@ import { addBookmark, decrementRotationLane, decrementSnap, incrementRotationLan
 import { useAppDispatch, useAppSelector } from "$/store/hooks";
 import { selectActiveWindowSize, selectBeatmapById, selectCursorPosition, selectCursorPositionInBeats, selectLoading, selectPacerWait, selectPlaying, selectRotationLane, selectSnap } from "$/store/selectors";
 import { clamp, range, roundToNearest } from "$/utils";
-import { HStack, Text } from "$:styled-system/jsx";
+import { Text } from "$:styled-system/jsx";
 
 const createQuickSelectPrompt = createPromptFactory({
 	title: "Quick-Select",

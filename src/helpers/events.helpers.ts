@@ -1,4 +1,4 @@
-import { type EnvironmentName, EventType, type IBasicTrack, type ITrackDefinitions, type IWrapBasicEvent, type IWrapColorBoostEvent, type IWrapNJSEvent, isBasicBtsTrack, isBasicCarTrack, isBasicFloatValueTrack, isBasicIntValueTrack, isBasicLightTrack, isBasicNoneTrack, isBasicToggleTrack } from "bsmap";
+import { type EnvironmentName, type IBasicTrack, type ITrackDefinitions, type IWrapBasicEvent, type IWrapColorBoostEvent, type IWrapNJSEvent, isBasicBtsTrack, isBasicCarTrack, isBasicFloatValueTrack, isBasicIntValueTrack, isBasicLightTrack, isBasicNoneTrack, isBasicToggleTrack } from "bsmap";
 
 import { BasicTrackMirror, BasicTrackOrder } from "$/constants";
 import { BasicEventEffect, EventColor } from "$/types";

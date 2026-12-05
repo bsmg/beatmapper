@@ -1,4 +1,4 @@
-import { type IWrapBaseNote, type IWrapBaseSlider, type IWrapColorNote, type IWrapGridObject, type IWrapObstacle, isInline, type NoteDirection, NoteDirectionSpace, resolveNoteAngle } from "bsmap";
+import { type IWrapBaseNote, type IWrapBaseSlider, type IWrapColorNote, type IWrapGridObject, type IWrapObstacle, isInline, resolveNoteAngle } from "bsmap";
 import type { Vector3Tuple } from "three";
 
 import { DEFAULT_NUM_COLS, DEFAULT_NUM_ROWS } from "$/constants";

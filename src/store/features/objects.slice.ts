@@ -2,6 +2,7 @@ import { createAction, createDraftSafeSelector, createEntityAdapter, createSelec
 import { type IWrapArc, type IWrapBaseObject, type IWrapBombNote, type IWrapChain, type IWrapColorNote, type IWrapObstacle, mirrorNoteColor, SliderMidAnchorMode, sortObjectFn } from "bsmap";
 import { createHistoryAdapter } from "history-adapter/redux";
 
+import { DEFAULT_GRID } from "$/constants";
 import { mirrorBaseNoteProperties, mirrorGridObjectProperties, nudgeItem, rotateItem } from "$/helpers/item.helpers";
 import { resolveNoteId } from "$/helpers/notes.helpers";
 import { isObstacle, resolveObstacleId } from "$/helpers/obstacles.helpers";
@@ -11,7 +12,6 @@ import { selectNextSnapshot, selectPrevSnapshot } from "$/store/helpers/selector
 import { type App, type IGrid, ObjectType, View } from "$/types";
 import { cycle } from "$/utils";
 import { deselectAllEntities, leaveEditor, loadBeatmapContents, selectAllEntities, selectAllEntitiesInRange } from "./actions";
-import { DEFAULT_GRID } from "$/constants";
 
 const notes = createEntityAdapter<App.IWrapEditorObject<IWrapColorNote>, EntityId>({ selectId: resolveNoteId, sortComparer: sortObjectFn });
 const bombs = createEntityAdapter<App.IWrapEditorObject<IWrapBombNote>, EntityId>({ selectId: resolveNoteId, sortComparer: sortObjectFn });
