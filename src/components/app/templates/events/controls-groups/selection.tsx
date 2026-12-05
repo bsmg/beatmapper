@@ -1,5 +1,5 @@
 import { createListCollection } from "@ark-ui/react/collection";
-import { useHotkey } from "@ark-ui/react/hotkeys";
+import { useHotkey, useIsKeyPressed } from "@ark-ui/react/hotkeys";
 import { useRouteContext } from "@tanstack/react-router";
 import { EaseType, EaseTypeSchema, EventType } from "bsmap";
 import { ArrowLeftToLineIcon, ArrowRightToLineIcon, EditIcon, FlipHorizontalIcon, TrashIcon } from "lucide-react";
@@ -121,6 +121,8 @@ function SelectionControls() {
 	useHotkey({ scopes, category, label: "Deselect All Objects", hotkey: "Escape", action: () => dispatch(deselectAllEntities()) });
 	useHotkey({ scopes, category, label: "Delete Selection", hotkey: "Delete", action: () => dispatch(removeAllSelectedEvents()) });
 
+	const isModKeyPressed = useIsKeyPressed({ hotkey: "Mod" });
+
 	return (
 		<Field cosmetic size="sm" label="Selection" align="end">
 			<HStack>
@@ -130,12 +132,12 @@ function SelectionControls() {
 					</Button>
 				</Tooltip>
 				<Tooltip render={() => "Nudge selection backwards"}>
-					<Button variant="subtle" size="sm" unfocusOnPress onClick={(ev) => dispatch(nudgeSelection({ direction: "backwards", amount: ev.altKey ? windowSize : snapTo }))}>
+					<Button variant="subtle" size="sm" unfocusOnPress onClick={() => dispatch(nudgeSelection({ direction: "backwards", amount: isModKeyPressed ? windowSize : snapTo }))}>
 						<ArrowLeftToLineIcon size={14} />
 					</Button>
 				</Tooltip>
 				<Tooltip render={() => "Nudge selection forwards"}>
-					<Button variant="subtle" size="sm" unfocusOnPress onClick={(ev) => dispatch(nudgeSelection({ direction: "forwards", amount: ev.altKey ? windowSize : snapTo }))}>
+					<Button variant="subtle" size="sm" unfocusOnPress onClick={() => dispatch(nudgeSelection({ direction: "forwards", amount: isModKeyPressed ? windowSize : snapTo }))}>
 						<ArrowRightToLineIcon size={14} />
 					</Button>
 				</Tooltip>
