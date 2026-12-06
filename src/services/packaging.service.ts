@@ -269,7 +269,13 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 				return {
 					...data,
 					difficulties: data.difficulties.map((infoBeatmap) => {
-						return { ...infoBeatmap, customData: deepAssign(infoBeatmap.customData, { _requirements: ensureArray(requirements[infoBeatmap.filename]) }) };
+						return {
+							...infoBeatmap,
+							customData: deepAssign(infoBeatmap.customData, {
+								requirements: version === 4 ? ensureArray(requirements[infoBeatmap.filename]) : undefined,
+								_requirements: version !== 4 ? ensureArray(requirements[infoBeatmap.filename]) : undefined,
+							}),
+						};
 					}),
 				};
 			},
