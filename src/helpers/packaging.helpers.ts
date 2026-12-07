@@ -23,7 +23,6 @@ import {
 	toColorObject,
 } from "bsmap";
 
-import { DEFAULT_GRID } from "$/constants";
 import { type App, ColorSchemeKey, type IEditorData } from "$/types";
 import { deepAssign, ensureObject, hasKeys } from "$/utils";
 import { deserializeCustomBookmark, resolveBookmarkId, serializeCustomBookmark } from "./bookmarks.helpers";
@@ -118,15 +117,7 @@ export function createInfoEditorData(data: Omit<App.ISong, "id">) {
 			lastOpenedAt: data.lastOpenedAt,
 			lastOpenedBeatmapId: data.selectedDifficulty,
 			modSettings: ensureObject({
-				mappingExtensions: ensureObject({
-					isEnabled: mappingExtensions?.isEnabled ? true : undefined,
-					numCols: mappingExtensions?.numCols !== DEFAULT_GRID.numCols ? mappingExtensions?.numCols : undefined,
-					numRows: mappingExtensions?.numRows !== DEFAULT_GRID.numRows ? mappingExtensions?.numRows : undefined,
-					colWidth: mappingExtensions?.colWidth !== DEFAULT_GRID.colWidth ? mappingExtensions?.colWidth : undefined,
-					rowHeight: mappingExtensions?.rowHeight !== DEFAULT_GRID.rowHeight ? mappingExtensions?.rowHeight : undefined,
-					colOffset: mappingExtensions?.colOffset !== DEFAULT_GRID.colOffset ? mappingExtensions?.colOffset : undefined,
-					rowOffset: mappingExtensions?.rowOffset !== DEFAULT_GRID.rowOffset ? mappingExtensions?.rowOffset : undefined,
-				}),
+				mappingExtensions: ensureObject({ ...mappingExtensions }),
 			}),
 		},
 	};

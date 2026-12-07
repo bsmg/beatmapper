@@ -1,14 +1,13 @@
-import { createListenerMiddleware, isAnyOf } from "@reduxjs/toolkit";
+import { createListenerMiddleware } from "@reduxjs/toolkit";
 import { createBeatmap } from "bsmap";
 
 import { createAudioDataContentsFromFile } from "$/helpers/audio.helpers";
-import { createInfoEditorData, serializeInfoContents } from "$/helpers/packaging.helpers";
+import { serializeInfoContents } from "$/helpers/packaging.helpers";
 import { BeatmapFilestore } from "$/services/file.service";
 import { addBeatmap, addSong, copyBeatmap, finishLoadingMap, loadAudioDataContents, loadBeatmapContents, loadSongFile, removeBeatmap, removeSong, startLoadingMap, updateBeatmap, updateSong } from "$/store/actions";
 import { selectBeatmapIdsWithLightshowId, selectBpm, selectDuration, selectEditorOffset, selectEditorOffsetInBeats, selectLightshowIdForBeatmap, selectSelectedBeatmap, selectSongById } from "$/store/selectors";
 import type { AppDispatch, AppExtraArgs, RootState } from "$/store/types";
 import { deepAssign } from "$/utils";
-import { hydrateSongs, selectAllSongs, upsertSongs } from "../features/songs.slice";
 
 interface Options {
 	extra: Pick<AppExtraArgs, "getFilestore" | "getAudioContext">;
@@ -30,15 +29,6 @@ export default function createFileMiddleware({ extra }: Options) {
 			await Promise.all([api.dispatch(loadSongFile({ songId })), api.dispatch(loadAudioDataContents({ songId, options: { bpm } })), api.dispatch(loadBeatmapContents({ songId, beatmapId, options: { editorOffsetInBeats } }))]).then(() => {
 				api.dispatch(finishLoadingMap({ songId }));
 			});
-		},
-	});
-	instance.startListening({
-		matcher: isAnyOf(hydrateSongs.fulfilled, upsertSongs),
-		effect: async (_, api) => {
-			for (const song of selectAllSongs(api.getState())) {
-				const filestore = api.extra.getFilestore();
-				await filestore.updateInfoContents(song.id, { customData: createInfoEditorData(song) });
-			}
 		},
 	});
 	instance.startListening({
