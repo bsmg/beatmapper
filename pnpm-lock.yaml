@@ -163,7 +163,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  bsmap: 058de0817451253ba6fd8673fc82e6f0f36268286071ee3a8cbbbb6f5925e903
+  bsmap: 03e6f71b992c29932f68a1ef25218e311d17bac0dda5348f46514f5147ed466c
 
 importers:
 
@@ -254,8 +254,8 @@ importers:
         specifier: ^1.44.0
         version: 1.47.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       bsmap:
-        specifier: ^3.1.4
-        version: 3.1.4(patch_hash=058de0817451253ba6fd8673fc82e6f0f36268286071ee3a8cbbbb6f5925e903)(typescript@7.0.2)
+        specifier: ^3.1.5
+        version: 3.1.5(patch_hash=03e6f71b992c29932f68a1ef25218e311d17bac0dda5348f46514f5147ed466c)(typescript@7.0.2)
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -3325,8 +3325,8 @@ packages:
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
-  bsmap@3.1.4:
-    resolution: {integrity: sha512-v+KP4J2b19gqFH6UyKVn0b5L9QTMkn2yFbmn8XDRmKfQXyRt2Lx6bKG2P79O+rASmZBb3gveNB7BGTeRgp9j8w==}
+  bsmap@3.1.5:
+    resolution: {integrity: sha512-TI0+41PgRVr4HRM1NchD0KWuplJTe4IgJ1VEDw26pLDUPEndE7pYMezxfUYcDZpX0Cuwr9VMD9o33d3XJyH6sA==}
 
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
@@ -9197,7 +9197,7 @@ snapshots:
       node-releases: 2.0.60
       update-browserslist-db: 1.3.4(browserslist@4.29.5)
 
-  bsmap@3.1.4(patch_hash=058de0817451253ba6fd8673fc82e6f0f36268286071ee3a8cbbbb6f5925e903)(typescript@7.0.2):
+  bsmap@3.1.5(patch_hash=03e6f71b992c29932f68a1ef25218e311d17bac0dda5348f46514f5147ed466c)(typescript@7.0.2):
     dependencies:
       '@standard-schema/spec': 1.1.0
       valibot: 1.5.0(typescript@7.0.2)
