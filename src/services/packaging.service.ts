@@ -136,6 +136,9 @@ export async function importMapArchive(archive: Uint8Array, audioContext: AudioC
 				difficultyContents.difficulty.rotationEvents = [];
 			}
 
+			infoBeatmap.filename = `${beatmapId}.beatmap.dat`;
+			infoBeatmap.lightshowFilename = `${lightshowId}.lightshow.dat`;
+
 			return createBeatmap({
 				version: difficultyContents.version,
 				filename: `${beatmapId}.beatmap.dat`,
