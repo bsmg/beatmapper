@@ -25,7 +25,7 @@ import {
 
 import { DEFAULT_GRID } from "$/constants";
 import { type App, ColorSchemeKey, type IEditorData } from "$/types";
-import { deepAssign, ensureArray, ensureObject, hasKeys } from "$/utils";
+import { deepAssign, ensureObject, hasKeys } from "$/utils";
 import { deserializeCustomBookmark, resolveBookmarkId, serializeCustomBookmark } from "./bookmarks.helpers";
 import { deriveColorSchemeFromEnvironment } from "./colors.helpers";
 import { createDataFactory } from "./factory.helpers";
@@ -134,7 +134,7 @@ export function createInfoEditorData(data: Omit<App.ISong, "id">) {
 
 export const { serialize: serializeInfoContents, deserialize: deserializeInfoContents } = createDataFactory({
 	container: {
-		serialize: function serializeInfoContents(data: Omit<App.ISong, "id">, { version, songDuration }: { version: number; songDuration?: number | null }) {
+		serialize: function serializeInfoContents(data: Omit<App.ISong, "id">, { songDuration }: { version: number; songDuration?: number | null }) {
 			const envColorScheme = deriveColorSchemeFromEnvironment(data.environment);
 
 			const allColorSchemes = Object.entries(data.colorSchemesById).map(([name, scheme]): IWrapInfoColorScheme => {
@@ -194,34 +194,34 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 							lighters: beatmap.lighters.filter((x) => x.length > 0),
 						},
 						customData: ensureObject<IV2CustomDataInfoDifficulty>({
-							_colorLeft: version <= 3 && customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
-							colorLeft: version >= 4 && customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
-							_colorRight: version <= 3 && customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
-							colorRight: version >= 4 && customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
-							_obstacleColor: version <= 3 && customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
-							obstacleColor: version >= 4 && customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
-							_envColorLeft: version <= 3 && customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
-							envColorLeft: version >= 4 && customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
-							_envColorRight: version <= 3 && customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
-							envColorRight: version >= 4 && customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
-							_envColorWhite: version <= 3 && customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
-							envColorWhite: version >= 4 && customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
-							_envColorLeftBoost: version <= 3 && customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
-							envColorLeftBoost: version >= 4 && customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
-							_envColorRightBoost: version <= 3 && customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
-							envColorRightBoost: version >= 4 && customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
-							_envColorWhiteBoost: version <= 3 && customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
-							envColorWhiteBoost: version >= 4 && customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
-							_difficultyLabel: version <= 3 ? (beatmap.customLabel ?? undefined) : undefined,
-							difficultyLabel: version >= 4 ? (beatmap.customLabel ?? undefined) : undefined,
-							_editorOffset: version <= 3 ? (data.offset !== 0 ? data.offset : undefined) : undefined,
-							editorOffset: version >= 4 ? (data.offset !== 0 ? data.offset : undefined) : undefined,
+							_colorLeft: customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
+							colorLeft: customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
+							_colorRight: customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
+							colorRight: customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
+							_obstacleColor: customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
+							obstacleColor: customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
+							_envColorLeft: customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
+							envColorLeft: customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
+							_envColorRight: customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
+							envColorRight: customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
+							_envColorWhite: customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
+							envColorWhite: customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
+							_envColorLeftBoost: customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
+							envColorLeftBoost: customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
+							_envColorRightBoost: customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
+							envColorRightBoost: customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
+							_envColorWhiteBoost: customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
+							envColorWhiteBoost: customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
+							_difficultyLabel: beatmap.customLabel ?? undefined,
+							difficultyLabel: beatmap.customLabel ?? undefined,
+							_editorOffset: data.offset !== 0 ? data.offset : undefined,
+							editorOffset: data.offset !== 0 ? data.offset : undefined,
 						}),
 					});
 				}),
 				customData: {
-					_editors: version <= 3 ? { _lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) } : undefined,
-					editors: version >= 4 ? { lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) } : undefined,
+					_editors: { _lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) },
+					editors: { lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) },
 				},
 			});
 		},
@@ -296,7 +296,7 @@ function shiftByOffset<T extends Pick<IWrapBaseObject, "time"> | Pick<IWrapBaseS
 
 export const { serialize: serializeBeatmapContents, deserialize: deserializeBeatmapContents } = createDataFactory({
 	container: {
-		serialize: function serializeBeatmapContents(data: Partial<App.IBeatmapEntities>, { version, editorOffsetInBeats }: { version: number; editorOffsetInBeats: number }) {
+		serialize: function serializeBeatmapContents(data: Partial<App.IBeatmapEntities>, { editorOffsetInBeats }: { version: number; editorOffsetInBeats: number }) {
 			const notes = data.notes?.map(shiftByOffset({ editorOffsetInBeats }));
 			const bombs = data.bombs?.map(shiftByOffset({ editorOffsetInBeats }));
 			const obstacles = data.obstacles?.map(shiftByOffset({ editorOffsetInBeats }));
@@ -316,16 +316,16 @@ export const { serialize: serializeBeatmapContents, deserialize: deserializeBeat
 					chains: chains,
 					njsEvents: njsEvents,
 					customData: ensureObject<IV2CustomDataDifficulty>({
-						_bookmarks: version === 2 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV2ObjectFn) ?? []) : undefined,
-						bookmarks: version === 3 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV3ObjectFn) ?? []) : undefined,
+						_bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 2, {})).sort(sortV2ObjectFn) ?? [],
+						bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 3, {})).sort(sortV3ObjectFn) ?? [],
 					}),
 				},
 				lightshow: {
 					basicEvents: basicEvents,
 					colorBoostEvents: boostEvents,
 					customData: ensureObject<IV2CustomDataDifficulty>({
-						_bookmarks: version === 2 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV2ObjectFn) ?? []) : undefined,
-						bookmarks: version === 3 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV3ObjectFn) ?? []) : undefined,
+						_bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 2, {})).sort(sortV2ObjectFn) ?? [],
+						bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 3, {})).sort(sortV3ObjectFn) ?? [],
 					}),
 				},
 				customData: {

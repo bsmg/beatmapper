@@ -192,9 +192,10 @@ export async function importMapArchiveToFilestore(archive: Uint8Array, audioCont
 export interface ExportMapArchiveOptions {
 	version: InferBeatmapVersion | null;
 	saveOptions?: Omit<ISaveOptions<BeatmapFileType, InferBeatmapVersion>, "preprocess" | "postprocess">;
+	forceCompatibility?: boolean;
 }
 
-export async function exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }: MapArchiveContents, { version, saveOptions }: ExportMapArchiveOptions): Promise<File> {
+export async function exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }: MapArchiveContents, { version, saveOptions, forceCompatibility }: ExportMapArchiveOptions): Promise<File> {
 	const zippable: Zippable = {};
 	const format = saveOptions?.format ?? 2;
 
@@ -220,6 +221,50 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 
 	for (const beatmap of beatmaps) {
 		const beatmapVersion = resolveImplicitVersion<"difficulty">(beatmap, version, (v) => v);
+
+		if (forceCompatibility) {
+			if (infoVersion !== 2) {
+				delete info.customData._editors;
+				for (const beatmap of info.difficulties) {
+					delete beatmap.customData._colorLeft;
+					delete beatmap.customData._colorRight;
+					delete beatmap.customData._difficultyLabel;
+					delete beatmap.customData._editorOffset;
+					delete beatmap.customData._envColorLeft;
+					delete beatmap.customData._envColorLeftBoost;
+					delete beatmap.customData._envColorRight;
+					delete beatmap.customData._envColorRightBoost;
+					delete beatmap.customData._envColorWhite;
+					delete beatmap.customData._envColorWhiteBoost;
+					delete beatmap.customData._obstacleColor;
+				}
+			}
+			if (infoVersion !== 4) {
+				delete info.customData.editors;
+				for (const beatmap of info.difficulties) {
+					delete beatmap.customData.colorLeft;
+					delete beatmap.customData.colorRight;
+					delete beatmap.customData.difficultyLabel;
+					delete beatmap.customData.editorOffset;
+					delete beatmap.customData.envColorLeft;
+					delete beatmap.customData.envColorLeftBoost;
+					delete beatmap.customData.envColorRight;
+					delete beatmap.customData.envColorRightBoost;
+					delete beatmap.customData.envColorWhite;
+					delete beatmap.customData.envColorWhiteBoost;
+					delete beatmap.customData.obstacleColor;
+				}
+			}
+
+			if (beatmapVersion !== 2) {
+				delete beatmap.difficulty.customData._bookmarks;
+				delete beatmap.lightshow.customData._bookmarks;
+			}
+			if (beatmapVersion !== 3) {
+				delete beatmap.difficulty.customData.bookmarks;
+				delete beatmap.lightshow.customData.bookmarks;
+			}
+		}
 
 		requirements[beatmap.filename] = [];
 
@@ -275,8 +320,8 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 						return {
 							...infoBeatmap,
 							customData: deepAssign(infoBeatmap.customData, {
-								requirements: version === 4 ? ensureArray(requirements[infoBeatmap.filename]) : undefined,
-								_requirements: version !== 4 ? ensureArray(requirements[infoBeatmap.filename]) : undefined,
+								requirements: version === 4 ? ensureArray(requirements[infoBeatmap.filename] ?? []) : undefined,
+								_requirements: version !== 4 ? ensureArray(requirements[infoBeatmap.filename] ?? []) : undefined,
 							}),
 						};
 					}),
@@ -304,5 +349,5 @@ export async function exportMapArchiveFromFilestore(song: App.ISong, filestore: 
 		...Object.keys(song.difficultiesById).map((beatmapId) => filestore.loadBeatmapContents(songId, beatmapId)),
 	]);
 
-	return exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }, options);
+	return exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }, { ...options, forceCompatibility: true });
 }

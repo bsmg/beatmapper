@@ -43,7 +43,7 @@ export const saveBeatmapContents = createAsyncThunk("saveBeatmapContents", async
 
 	// copy custom data across all beatmaps
 	for (const targetBeatmapId of selectBeatmapIds(state, args.songId)) {
-		await filestore.updateBeatmapContents(args.songId, targetBeatmapId, { difficulty: { customData: difficulty.customData }, lightshow: { customData: lightshow.customData }, customData: customData });
+		await filestore.updateBeatmapContents(args.songId, targetBeatmapId, { customData });
 	}
 	// copy lightshow data across beatmaps that share the same lightshow
 	for (const targetBeatmapId of selectBeatmapIdsWithLightshowId(state, args.songId, selectLightshowIdForBeatmap(state, args.songId, args.beatmapId))) {
