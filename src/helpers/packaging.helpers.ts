@@ -333,15 +333,14 @@ export const { serialize: serializeBeatmapContents, deserialize: deserializeBeat
 			const basicEvents = data.lightshow.basicEvents;
 			const boostEvents = data.lightshow.colorBoostEvents;
 
-			const bookmarks = distinctBy(
-				[
-					...(data.customData?.bookmarks ?? []),
-					...distinct([...(data.difficulty.customData._bookmarks ?? []), ...(data.difficulty.customData.bookmarks ?? []), ...(data.lightshow.customData?._bookmarks ?? []), ...(data.lightshow.customData?.bookmarks ?? [])]).map((x) => {
+			const bookmarks =
+				data.customData?.bookmarks ??
+				distinctBy(
+					distinct([...(data.difficulty.customData._bookmarks ?? []), ...(data.difficulty.customData.bookmarks ?? []), ...(data.lightshow.customData?._bookmarks ?? []), ...(data.lightshow.customData?.bookmarks ?? [])]).map((x) => {
 						return deserializeCustomBookmark(x, null, {});
 					}),
-				],
-				resolveBookmarkId,
-			).sort(sortObjectFn);
+					resolveBookmarkId,
+				).sort(sortObjectFn);
 
 			return {
 				notes: notes?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
