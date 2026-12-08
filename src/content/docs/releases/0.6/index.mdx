@@ -1,0 +1,154 @@
+---
+title: v0.6
+subtitle: The Beatmap Parity Update
+category: release-notes
+order: 0.6
+prev: releases/0.5
+---
+
+This update marks a very important and very exciting milestone in Beatmapper's development cycle.
+
+As of this update, **all modern beatmap features now have baseline compatibility**.
+This means any map you import into Beatmapper has full data integrity, and all supported beatmap collections are directly accessible and editable from within the editor directly.
+
+> It's important to keep in mind that certain systems like event box groups and custom data _already_ offer baseline compatibility despite not having direct interactivity within the editor.
+> The compatibility I'm describing in this update is related to **beatmap** features,
+> any collections that were stripped out of imported maps due to potential gameplay issues when previously made inaccessible.
+
+I think it's pretty safe to call this the most anticipated update to Beatmapper in quite a while.
+It's also the update that y'all couldn't stop asking me about:
+
+!["By popular demand" would be an understatement.](./images/wall-of-fame.png)
+
+So, in the spirit of the holiday season, I have delivered presents (in the form of new features) for all to enjoy!
+Let's take a closer look at the new toys you can play with.
+
+> If you want an even more comprehensive breakdown of all the noteworthy changes in this update, including bugfixes and technical changes,
+> we'd recommend reading through the list of [changesets](https://github.com/bsmg/beatmapper/releases/tag/0.6.0) associated with this release,
+> as they go into a much more substantial level of detail than what will be covered here.
+
+## Arcs and Chains
+
+By popular demand, **arcs** and **chains** are fully supported in-editor, with proper visualization support across all available views.
+
+![You can stop asking now.](./images/kaede.png)
+
+All the bells and whistles are included here, including near-accurate bezier curves, control point modifications,
+a new anchored placement system (that's since been integrated for obstacle placements),
+and a very rudimentary opacity shader for accurate visualization of surface depth and jump distance.
+
+There were a lot of smaller changes that landed over the course of the past few updates that laid a foundation for this feature's inclusion,
+and I'm very happy to finally get this feature delivered and give mappers a compelling reason to actually try the editor (and stop telling people why they shouldn't 🙃).
+
+> If you were featured in the collage of pictures at the top of this page, you are now legally required to try the new update. You have no more excuses.
+
+## Lane Rotations
+
+For the vocal minority of 360/90 Degree fans, **lane rotation** properties are now directly modifiable in-editor.
+You might notice that our implementation of this feature is a bit unique from other editors, and there's a good explanation for this.
+
+![Getting dizzy?](./images/the-phoenix.gif)
+
+Beat Saber historically supports two discrete rotation systems, meaning they represent two separate implementations that are not really meant to be used together.
+This created a very interesting challenge for inclusion within Beatmapper, as our architecture models features using a unified "wrapper" representation of beatmap data
+where all available features are readily accessible regardless of your map's serial format.
+So how do we ensure that we can cleanly unify the implementation detail without imposing arbitrary constraints onto the end user?
+
+We couldn't really take any inspiration from other editors to solve this conundrum,
+as other editors opt to architect both disparate systems independently of each other, and conditionally render them based on the implicit map format when disparity occurs.
+I wasn't really fond of this strategy, as it felt more like a mitigation tactic rather than a permanent solution.
+
+To solve this problem, I decided to take inspiration from the base game's decision to deprecate the rotation event syntax entirely, and convert maps over to the new system on import.
+That way, we can still offer the greatest utility for maps that prefer the new capabilities (i.e. objects at the same time having unique rotations),
+while offering a clear path of backwards compatibility for maps that stay within the constraints of a global timeline.
+
+## NJS Changes
+
+Rounding off our major feature additions in this update, a new dedicated event track is available for variable **NJS changes**.
+
+![Gimmick mappers are gonna love this one.](./images/angel-voices.gif)
+
+Our implementation offers the same degree of fine-tuning and capability you're used to across other editors,
+while opting for a more streamlined control scheme that feels right at home with our other event tracks.
+And of course, visualization is fully supported, including "extend" flags and all supported easing types.
+
+Believe it or not, Beatmapper is the first natively web-based application to offer proper visualization of variable NJS changes.
+This doesn't happen very often, as you can probably imagine with our typical rate of updates, so it's nice to be ahead of the curve for once.
+
+## Property Editor
+
+One of the biggest cons with Beatmapper being a native web application is our inability to add circumventions for hotkeys that are overtaken by browser or OS-level shortcuts.
+At a certain point, some hotkeys are simply untriggerable in certain environments without doing some weird event targeting hacks or instructing users to disable affected shortcuts.
+Which is quite an unfortunate pitfall when we don't offer support for custom hotkeys or alternative handling for certain actions.
+
+Thankfully, we now offer a much more elegant solution to this problem in the form of our **property editor**!
+This form lets you precisely modify the shared properties across selected objects or events in a single update step, 
+in similar fashion to ChroMapper's node editor or the official editor's "inspector" panels.
+
+![We have the node editor at home.](../../../media/images/property-editor.png)
+
+Clearing values within these fields will inherit the original properties for each object,
+and each field is validated so that whatever shenanigans you decide to stuff into those fields will be less likely to blow up the editor.
+
+While it looks very bare-bones at the moment, the beauty of this feature is that we can make improvements to this modal over time
+by leveraging the capabilities of our integrated web platform frameworks and libraries,
+whether that be in the form of more immersive controls, statistics, inspectors, or whatever other ideas we eventually come up with.
+
+> If you're wondering why custom data isn't editable yet, the short answer is technical limitations,
+> and the long answer is described in the [Compatibility](/docs/migration#version-agnostic-wrappers) guide.
+
+## Improved Controls
+
+We also made some targeted improvements to existing control schemes to make the overall user experience feel a lot more responsive,
+as well as offering more viable paths for pointer-only and keyboard-only workflows.
+
+For starters, we have _lots_ of brand new and re-assigned hotkeys in this update,
+as well as a new dedicated modal for viewing the list of active hotkeys from within the editor view directly:
+
+![Now you have a more convenient reference for when we inevitably change them.](../../../media/images/active-hotkeys.png)
+
+We also changed a fairly large portion of the legacy control schemes to more closely align with other editors and more sensible workflows:
+
+- Camera controls are now enabled by right click rather than <Shortcut>Shift</Shortcut> key,
+  and now enforce explicit pointer lock behavior to prevent camera movement from inadvertently triggering events.
+- The snap interval is now a dedicated input field rather than a dropdown, which offers more reliable support for entering granular precisions and atypical time signatures.
+- New settings are available for adjusting the window range for "Jump Forwards" / "Jump Backwards" actions and highest precision for navigation and placement controls.
+- The "Jump to Start/End" actions now move between active bookmarks rather than exclusively jumping to the first/last beat of the song.
+- The color note tool has been consolidated to a single button to make room for the new tools.
+  To toggle the color, you can middle click the "Color Note" button or press <Shortcut>1</Shortcut> to cycle the color.
+  This also has a bonus effect of allowing the editor to disable the "Left" color type entirely for beatmaps that use the `OneSaber` characteristic.
+- Placing notes now disables navigation and playback controls, so that you can better identify where placement will be committed without accidentally detaching the cursor.
+- A new anchored placement system is configured for obstacles and sliders:
+  left click in a cell to start placement, hold down click and scroll to a new position, and release click over another cell to commit placement.
+- The extended lanes for obstacles are now configurable for _all_ obstacle placement modes, rather than exclusively for "Visual" placement mode.
+- Certain object types now support <Shortcut>Alt</Shortcut> + \<key\> hover controls to update their respective properties in-place.
+- The "Mirror Vertically" action for objects now incorporates vertical reflections for obstacles.
+- You can now hide non-basic event tracks within the Track Visibility filter.
+- You can now click on an event track's prefix cell to select all events for that track within the active window.
+- Hovering over an event will lift the event into a higher z-index layer, so that its value is more easily visible when events are compacted together at high precision.
+- Interactive objects are now displayed witin the Lightshow view's integrated preview, since it's now more useful to incorporate with the inclusion of NJS events.
+
+## Wrap-Up
+
+Thank you all for your incredible patience as I dug through the trenches to get this update delivered.
+Despite the fact that we move at a snail's pace, I'm very proud to have finally reached this milestone after two years of ongoing development,
+and it will be very exciting to finally get to see everyone's reactions in trying out all the new features (and inevitably breaking them).
+
+Obviously there's still a lot of work to be done before we can call ourselves feature complete and achieve feature parity.
+The biggest identifiable gaps at this stage are most certainly related to audio data and visualizer customizations,
+and I have some ideas brewing for a novel editor workflow for timescales unlike those found in any other editor, so we'll see how that goes.
+Support for custom data also has a lot of room for investigation, mainly with regards to the ecosystem refusing to make up their mind on a model for v4 custom data representation,
+as well as how we can architect version-agnostic containers for custom data properties without the need for shims.
+
+And then there's the ever-impending Flux update slated for next year that's sure to cause sheer chaos among community maintainers
+as we desperately rip our existing infrastructure to pieces so we can understand how the hell we're gonna offer support for it.
+I most certainly do ~~not~~ look forward to that conversation. 🫩
+
+But for now, I think it's about time I put the car in cruise control for a while.
+Beatmapper has all but _consumed_ my free time and mental compute over the past two years, and the burnout is starting to catch up to me.
+There's a few areas of responsibility that are probably long overdue for me to catch up on (_cough_, stat tracker, _cough_),
+and I also wanna take this time to experiment with some new ideas that can give me better clarity for how to pursue Beatmapper's eventual stable release.
+
+In any case, I do plan on keeping up with my current rate of (semi-)monthly patch updates to keep the house in order while I'm away,
+so if you run into any issues be sure to [file a bug report](https://github.com/bsmg/beatmapper/issues).
+Happy holidays, and enjoy the new update!

@@ -1,4 +1,5 @@
 import type { Assign } from "@ark-ui/react";
+import { animated } from "@react-spring/three";
 import type { IWrapObstacle } from "bsmap";
 import { type ComponentProps, useMemo } from "react";
 import { BoxGeometry, type ColorRepresentation, DoubleSide } from "three";
@@ -21,15 +22,15 @@ export function Obstacle<T extends IWrapObstacle>({ data, timescale, beatDepth, 
 	const boxGeometry = useMemo(() => new BoxGeometry(...dimensions), [dimensions]);
 
 	return (
-		<group {...rest} userData={data} position={position}>
-			<mesh castShadow layers={rest.layers} onPointerDown={onPointerDown} onPointerOver={onPointerOver} onPointerOut={onPointerOut} onWheel={onWheel}>
+		<animated.group {...rest} userData={data} position={position}>
+			<animated.mesh castShadow layers={rest.layers} onPointerDown={onPointerDown} onPointerOver={onPointerOver} onPointerOut={onPointerOut} onWheel={onWheel}>
 				<boxGeometry attach="geometry" args={dimensions} />
 				<meshPhongMaterial attach="material" color={color} transparent opacity={data.tentative ? 0.15 : 0.4} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} side={DoubleSide} emissive={"yellow"} emissiveIntensity={data.selected ? 0.125 : 0} />
-			</mesh>
-			<lineSegments>
+			</animated.mesh>
+			<animated.lineSegments>
 				<edgesGeometry attach="geometry" args={[boxGeometry]} />
 				<lineBasicMaterial attach="material" color={data.selected ? token("colors.yellow.500") : isFastObstacle(data) ? token("colors.green.500") : "white"} />
-			</lineSegments>
-		</group>
+			</animated.lineSegments>
+		</animated.group>
 	);
 }

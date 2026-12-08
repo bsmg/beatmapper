@@ -3,61 +3,67 @@ title: Migration Guide
 subtitle: Important differences compared to other editors
 ---
 
-If you're familiar with another editor like ChroMapper or the official level editor, Beatmapper might seem weird or counter-intuitive. 
-I started from scratch with the design, after finding myself frustrated with the editing experience in existing editors.
+If you're familiar with other editors like ChroMapper or the official level editor, Beatmapper might seem weird or counter-intuitive at first.
+Beatmapper's design is fundamentally unique in certain aspects, in an effort to provide a much more beginner-friendly user experience compared to other editors.
 
-This document exists to highlight some of the differences, and justify why I feel it's worth deviating from the established convention.
+This document exists to highlight some of those differences, and why we think it's worth deviating from the more established workflows.
 
 ## Dedicated Views
 
-In most community editors, both notes and events are edited in the same screen, and previewed at the same time. 
+Rather than bundling all beatmap collections into one view, we distribute objects across separate views based on their responsibility:
 
-In Beatmapper, all object groups are distributed across separate views:
+- A "Beatmap" view, for interactable objects (like notes, obstacles, and sliders).
+- A "Lightshow" view, for non-interactable objects (primarily for events).
+- A "Preview" view, for near-accurate beatmap visualization.
 
-- A "Beatmap" view for editing blocks, mines, and obstacles
-- A "Lightshow" view for editing lights and ring events
-- A "Preview" view that tries to accurately show what your notes and events look like (still under construction / doesn't really exist yet)
+The primary reason for this constraint is due to performance concerns.
+Because we operate on the web, we have to be conservative in how we render elements and schedule work so that we don't drain resources or degrade the user experience.
+We do take basic measures to try and subvert these constraints where applicable by means of targeted optimizations or alternative workflows for specific features,
+with the impact being fairly minimal for most consumer-grade hardware in practice.
 
-I think that there are advantages to having a dedicated events view, but I'll readily admit that it's not ideal to have the context switching as you tab between views. 
-The main reason for this is around performance - as a web application, Beatmapper incurs a performance penalty, and having everything run at once can drain resources. 
-I have some ideas around how to address this in the future, but it's unavoidable for now.
+We've also found this strategy to be beneficial by limiting the exposure of features that cause unnecessary distractions or trigger actions for non-focused views.
+In fact, other editors have slowly converged towards architecting their own dedicated views for each subset of beatmap features,
+which makes us confident that this approach offers the best user experience.
 
-For what it's worth, I haven't heard any complaints about this.
+## Version-Agnostic Wrappers
 
-## Movement in Space
+Unlike other editors, all features within Beatmapper are _version-agnostic_ by default, meaning they will always be accessible regardless of your map's serial format.
 
-In other mappers, you hold right-click to enable WASD movement, and use shift/space to float up/down. In Beatmapper, you hold `Shift` to enable WASD movement, and use the keys `R` and `F` to rise and fall.
+Internally, all beatmap data is stored as _wrappers_: bidirectional codecs that can cleanly convert properties between serial formats.
+This is what enables Beatmapper to allow imports and exports across all supported map formats (v1 to v4).
+These wrappers are also substantially easier to architect for, as we can build each feature on top of a singular data model
+without needing to arbitrarily gate functionality when incompatibilities are present.
 
-There are two main reasons for this change:
+In cases where there's discrepancy across formats, we offer backwards compatibility so long as a legacy format can maintain data integrity within conversion steps,
+either by reconciling data using Mapping Extensions or throwing an explicit compatibility error otherwise.
 
-- I wanted to use right-click to delete blocks. Left-click-to-add, right-click-to-remove is a common convention in many programs, and I think it adds a lot of value here.
-- If you wish to add notes while enabling camera movement, you need to hold right click while pressing left-click, an action that is not possible on all mice (eg. Magic Mouse). 
-By using `Shift` to control WASD movement, there is no conflict.
+> [!warning]
+> Unfortunately, cross-compatibility for custom data properties is not yet achievable at this stage.
+> This is primarily due custom data not having an explicit "wrapper" format within the [upstream serialization library](https://github.com/KivalEvan/BeatSaber-JSMap),
+> as well as a lack of general consensus among maintainers for how custom data should be represented within the v4 serial format.
 
 ## Unique Event Workflow
 
-In other editors, lighting/events are made to work as similar as possible to notes. It's presented as a parallel track, with similar blocks used to represent events.
+Rather than placing events on a three-dimensional track (similarly to beatmap objects), Beatmapper opts to present a dedicated two-dimensional grid for all lightshow data.
+This offers many advantages in practice:
 
-Beatmapper opts for a special UI for editing events, described in our ["Lightshow" view](/docs/events-view) documentation. This offers many advantages:
-
-- For high-energy songs, it's common to want to "strobe" lights, having on/off moving quickly (as fast as 1/32 beat!). With chunky blocks, it's impossible to understand information presented this quickly. Beatmapper displays it clearly no matter how quickly you want events to hit
-- Unlike the notes themselves, which exist and move in 3D space, events can easily be represented as 2D data. By having a "grid" representing lighting, you get all kinds of UX wins, such as the ability to quickly select subsets of the data, not having perspective getting in the way, etc. I've taken inspiration from MIDI piano rolls.
-- Two tracks are unlike the others: left laser speed, and right laser speed. These don't trigger new events, they change the speed of other events. I've come up with a custom UI that shows how laser speed changes in a visually significant way. With numbered blocks, a lot more processing is involved to understand how the speed changes over time.
-- Lights are not always single moments in time; "on", "flash", and "transition" leave the light on, while "off" and "fade" turn it off. By using colored backgrounds, I'm able to convey at a glance whether the track is on or off at any moment in time.
-
-The TL:DR; of this is that while the events view may seem foreign, I strongly believe that it offers a lot of compelling advantages.
+- We can incorporate pointer controls that are decoupled from navigation controls, which unlocks more precise and responsive workflows for bulk placements and box selections.
+- For environments with a substantial number of tracks, scroll containers make events more easily accessible within the viewport without skewing perspective.
+- We can virtualize events that fall outside of the active window and allow filtering for tracks that aren't relevant or supported within the declared environment.
+- The narrow form factor for events offers better visibility within dense strobe patterns or precision placements.
+- We can leverage our design system for more contextual styles, such as background boxes for illustrating brightness states and edge gradients for showcasing track mirror groups.
 
 ## Sharable Lightshow Contents
 
-For community editors (and certain legacy map formats), every beatmap has its own dedicated set of lighting events. 
-When you change beatmaps, you get a totally blank slate, and need to create both the notes/obstacles _and_ the lighting events.
+For community editors (and certain legacy map formats), every beatmap has its own dedicated set of lighting events.
+When you change beatmaps, you get a totally blank slate and need to create (or copy) the lightshow across beatmaps by hand.
 
-Older versions of Beatmapper were configured to use one set of lighting events for every beatmap. 
+Originally, we configured maps to use one set of lighting events for every beatmap.
 This ended up being a nice quality-of-life feature to prevent the user from needing to manually copy over the lighting events for each beatmap.
-However, this ended up causing incompatibilities with certain mapsets that *did* implement unique lightshows for each beatmap, 
+However, this ended up causing incompatibilities with certain mapsets that _did_ implement unique lightshows for each beatmap,
 as Beatmapper would only pull events from the first beatmap.
 
-The latest version of Beatmapper aims to provide a nice compromise for both cases by appending a "Lightshow ID" to each beatmap, 
+We ultimately decided to offer a compromise for both workflows by appending a "Lightshow ID" to each beatmap,
 which alters the behavior of how lightshow data is stored and processed across the beatmaps:
 
 - Any newly created maps will have a standalone lightshow by default (the Lightshow ID will share the same name as the Beatmap ID by default).
@@ -65,11 +71,8 @@ which alters the behavior of how lightshow data is stored and processed across t
   This means v2 and v3 beatmaps will be configured with unique lightshows, while v4 maps will read the lightshow filenames to determine how lightshows should be assigned.
 - When you save changes to a lightshow for one beatmap, those changes will be applied to all beatmaps that share the same Lightshow ID automatically.
 
-> [!tip]
-> Keep in mind that changes are automatically saved when downloading a map or leaving an editor view.
-
-This new architecture gives the user much more agency in how lightshow contents are shared across the beatmaps, 
-and allows both lightshow behaviors to co-exist without creating awkward conflicts or incompatibilities as you move between editors and map formats.
+This new architecture gives the user much more agency in how lightshow contents are shared across the beatmaps,
+and allows both lightshow behaviors to co-exist without creating awkward conflicts or incompatibilities as you move between beatmaps, regardless of serial format.
 
 ## Compatibility
 
@@ -77,63 +80,62 @@ Some beatmap features have limited compatibility in the editor, or offer no comp
 
 > [!note]
 > If you're using the [converter](/convert) for processing map data, you can ignore these advisories.
-> When importing/exporting maps using the converter, we don't perform any specialized processing steps on your map data beyond what would be required for compatibility. 
-> 
-> The only exception is with "custom data" properties for beatmaps; we generally leave those as-is since we can't 100% guarantee where they come from or how they're used.
+> When importing/exporting maps using the converter, we don't perform any specialized processing steps on your map data beyond what would be required for compatibility.
 
-### BPM Changes: *Partial Support*
+### BPM Changes: _Partial Support_
 
-As of 0.5, vanilla BPM changes have proper timescaling for audio playback and preview effects, and handle conversions across all related formats.
+For maps that use vanilla BPM changes, timescaling is supported for both audio playback and preview effects, as well as handling conversions across all related formats.
+While we don't currently support interactivity for BPM changes, we do aim to address this compatibility gap within a future update.
 
-The custom/legacy format for BPM changes is not yet supported due to the complexity around their timescales being more lossy as a result of a post-processing step,
-where more sophisticated logic is needed to rebuild the legacy timescale (using "BPM reset" mechanisms rather than regional adjustment) 
-and re-map timings across *all* beatmap entities to be synchronized to *both* timescale systems (if and when both are used concurrently).
+However, we'll likely be passing on the "custom data" format for BPM changes, if only to encourage adoption of the vanilla timescale moving forward.
+Unlike the vanilla system, the custom data syntax is a purely cosmetic system that operates indepedently of the vanilla timescale,
+which means any attempt to keep objects synchronized across these two timescales requires a dedicated processing step across all beatmaps on every update.
 
-In a general sense, I may end up passing on support for legacy BPM changes if only to encourage more people to move their timings over to the vanilla system, 
-since most editors have already deprecated the system, and the vanilla timescale provides a more elegant means of handling resynchronization of timings without the need for a processing step.
+Considering that most community editors have already phased out support for the legacy syntax, there's no benefit for offering compatibility at this stage
+when the vanilla timescale provides a more elegant means of handling synchronization without the need for arbitrary processing steps.
 
 > [!important]
 > This specifically pertains to older maps which were made in legacy editors like EditSaber/MMA2 or older versions of ChroMapper.
-> If you use the official editor's timing utility or related software like Tempora for BPM changes, those programs use the vanilla timescale and should work just fine! 
+> If you use the official editor's timing utility or related software like Tempora for BPM changes, those programs use the vanilla timescale and should work just fine!
 
-### Arcs/Chains: *Unsupported*
+### Rotation Events: _Not Planned_
 
-The systems for these features haven't been implemented yet. 
-Many systems were rearchitected in anticipation of these features during the rewrite, but it'll take some time before they're ready to land.
+While we do offer support for _lane rotation_ properties, we decided not to move forward with the legacy rotation events syntax and corresponding workflows.
 
-### NJS Events: *Unsupported*
+This is a rare case where the base game offers two disparate systems for handling object rotations that are not designed to be compatible with one another.
+This is tricky to architect for, since our version-agnostic wrappers don't give us the same leeway as other editors in conditionally restricting access to each rotation system.
 
-The systems for these features haven't been implemented yet. 
-Many systems were rearchitected in anticipation of these features during the rewrite, but it'll take some time before they're ready to land.
+As a result, we decided to follow the base game's philosophy of deprecating support for the legacy syntax and migrate these collections over to the modern system upon importing.
+This strategy allows us to offer the most capability for users that wouldn't be possible with the legacy system (such as two objects having unique rotations at the same time),
+without limiting the scope of access to more desirable features within the editor due to serial format restrictions.
 
-### Rotation Events: *Not Planned*
+However, this decision comes with a very important caveat. Converting rotation events to the lane rotation syntax is a **destructive** operation,
+which means the only way to backport this system to legacy formats is by ensuring all objects can be mapped to a _global timeline_ (no two objects on the same time can have unique rotations).
+I know this isn't the most ideal outcome for some users, but we think the trade-off in capability is worth the caveat.
 
-The systems for these features haven't been implemented yet. 
-Ideally I'd like to design a more intuitive workflow for rotation events, since ChroMapper's workflow for tracking rotations can be a bit disorienting to manage if you're not used to it, 
-but it's so low priority compared to other features we have on the backlog, and there's a strong change any progress could be made irrelevant when the official editor workflow lands in a future game update.
+### Environment Visualizations: _Not Planned_
 
-Chances are very likely we'll be passing on this feature, but hard to say for sure.
+Systematically, we would not be equipped to remake over 40+ environments with all of their associated lighting mechanics with our currently available resources,
+since the translation layers and added constraints between Unity and Three.js are not necessarily the most straightforward thing to be able to reconstruct _from scratch_.
 
-### Environment Visualizations: *Not Planned*
+While other community editors and web applications have managed to reliably achieve this goal and offer near-accurate visualizations for each environment,
+their strategies involve decompliation of base game assets and subsystems, which tends to create a gray area in terms of legality and distribution.
+Any attempt to vendor these into Beatmapper would necessitate _clean room re-implementations_ for every environment,
+which is a tall order considering our more limited pool of active maintainers and contributors who would be willing to perform this monumental task.
 
-Systematically, we would not be equipped to remake over 40+ environments *from scratch* with all of their associated lighting mechanics with reasonable accuracy to the base game, 
-since the translation layer between Unity and Three.js is not necessarily the most straightforward thing to implement.
-Couple that with the ceiling of computing power and graphics processing capabilities that we have with the web environment, it's just not worth the hassle.
-
-Put simply, you're better off using the official editor if you want accurate environment visualizations, 
+Put simply, you're better off using the official editor if you want accurate environment visualizations,
 as you really can't get any better than what is literally a 1-to-1 recreation taken straight from the assets within the base game.
 
-### Event Box Groups: *Not Planned*
+### Event Box Groups: _Not Planned_
 
-This is a very complex system to implement due to the sheer amount of nesting and visualization required for accuracy of effects, 
+As mentioned above, this mechanic would require re-implementation of several internal subsystems within the base game to ensure accurate translation of effects and satisfy expectations,
 and considering that accurate environment visualizations are already out-of-scope for this editor, I wouldn't count on this landing anytime soon.
 
-Once again, you're probably better off using the official editor anyway since their workflow for event boxes is much more manageable and intuitive than what community editors can offer at the moment.
+Once again, you're probably better off using alternative editors if you're looking for comprehensive support.
 
-### Heck Suite (Chroma, Noodle Extensions, Vivify): *Not Planned*
+### Heck Suite (Chroma, Noodle Extensions, Vivify): _Not Planned_
 
-Many of these mods take advantage of overriding the base game's internal processes and shaders and giving maps granular control of these systems, 
-which Beatmapper can't really support for very obvious reasons (web vs. unity).
+Many of these mods take advantage of overriding the base game's internal assets and subsystems, which Beatmapper can't really support for aforementioned reasons.
 
-ChroMapper is much better equipped to handle these systems, 
-as it was originally architected with support for these systems in mind and can leverage more parity with these systems thanks to being built on top of the same engine as Beat Saber itself.
+It's no surprise that ChroMapper is the ideal candidate to offer support for these mods, as the editor was originally architected with support for these systems in mind,
+and they are in a much better position to offer mature support by architecting these systems within the same engine as Beat Saber itself.

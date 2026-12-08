@@ -1,5 +1,5 @@
 import { useDialog, useDialogContext } from "@ark-ui/react/dialog";
-import { type FormEvent, type MouseEvent, type PropsWithChildren, useCallback, useMemo, useState } from "react";
+import { type MouseEvent, type PropsWithChildren, type SubmitEvent, useCallback, useMemo, useState } from "react";
 
 import { HStack } from "$:styled-system/jsx";
 import { Button } from "./button";
@@ -11,7 +11,7 @@ export function Prompter({ children }: PropsWithChildren) {
 	const [active, setActive] = useState<(IPrompt & { id: string }) | null>(null);
 	const [registry] = useState(() => new Map<string, IPrompt & { id: string }>());
 
-	const dialog = useDialog({ role: "dialog", modal: false });
+	const dialog = useDialog({ role: "dialog", modal: false, trapFocus: true });
 
 	const register = useCallback(
 		(state: IPrompt & { id: string }) => {
@@ -29,6 +29,8 @@ export function Prompter({ children }: PropsWithChildren) {
 
 	const open = useCallback(
 		(id: string) => {
+			if (active) return;
+
 			const entry = registry.get(id);
 
 			if (entry) {
@@ -36,7 +38,7 @@ export function Prompter({ children }: PropsWithChildren) {
 				dialog.setOpen(true);
 			}
 		},
-		[registry, dialog],
+		[registry, dialog, active],
 	);
 
 	const contextValue = useMemo(() => {
@@ -51,7 +53,15 @@ export function Prompter({ children }: PropsWithChildren) {
 	);
 }
 
-function Contents({ validate, defaultValues, render, onSubmit }: IPrompt) {
+function Contents(props: IPrompt) {
+	const dialog = useDialogContext();
+
+	if (!props.onSubmit) {
+		return props.render({ dialog });
+	}
+	return <FormContents {...props} />;
+}
+function FormContents({ validate, defaultValues, render, onSubmit }: IPrompt & { onSubmit: NonNullable<IPrompt["onSubmit"]> }) {
 	const dialog = useDialogContext();
 
 	const form = useAppForm({
@@ -61,7 +71,7 @@ function Contents({ validate, defaultValues, render, onSubmit }: IPrompt) {
 	});
 
 	const handleSubmit = useCallback(
-		(e: MouseEvent<HTMLButtonElement> | FormEvent<HTMLFormElement>) => {
+		(e: MouseEvent<HTMLButtonElement> | SubmitEvent<HTMLFormElement>) => {
 			e.preventDefault();
 			form.handleSubmit().then(() => {
 				if (Object.keys(form.state.errors).length === 0) {
@@ -85,7 +95,7 @@ function Contents({ validate, defaultValues, render, onSubmit }: IPrompt) {
 		<form.AppForm>
 			<form onSubmit={handleSubmit}>
 				<form.Root>
-					{render({ form })}
+					{render({ dialog, form })}
 					<HStack>
 						<form.Submit variant="subtle" size="md" colorPalette="green" stretch onClick={handleSubmit}>
 							Ok

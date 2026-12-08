@@ -1,3 +1,5 @@
+import type { Assign } from "@ark-ui/react";
+import type { UseDialogContext } from "@ark-ui/react/dialog";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { createContext, type ReactNode, useContext, useEffect, useId } from "react";
 
@@ -7,22 +9,30 @@ import type { useAppForm } from "./form";
 type AppFormApi<TFormData> = ReturnType<typeof useAppForm<TFormData, any, any, any, any, any, any, any, any, any, any, any>>;
 
 interface IPromptDetails<TInput, TOutput> {
-	title: string;
+	title?: string;
 	description?: string;
 	validate?: StandardSchemaV1<TInput, TOutput>;
 	defaultValues?: TInput;
 }
-interface IPromptHandlers<TInput, TOutput> {
-	render: (ctx: { form: AppFormApi<TInput> }) => ReactNode;
+
+interface IPromptHandlersWithSubmit<TInput, TOutput> {
+	render: (ctx: { dialog: UseDialogContext; form: AppFormApi<TInput> }) => ReactNode;
 	onSubmit: (ctx: { value: TOutput }) => void;
 }
+interface IPromptHandlersWithoutSubmit {
+	render: (ctx: { dialog: UseDialogContext }) => ReactNode;
+	onSubmit?: never;
+}
 
-export interface IPrompt<TInput = unknown, TOutput = TInput> extends IPromptDetails<TInput, TOutput>, IPromptHandlers<TInput, TOutput> {}
+export type IPrompt<TInput = unknown, TOutput = TInput> = Assign<IPromptDetails<TInput, TOutput>, IPromptHandlersWithSubmit<TInput, TOutput> | IPromptHandlersWithoutSubmit>;
 
 export function createPromptFactory<TInput = unknown, TOutput = TInput>(details: IPromptDetails<TInput, TOutput>) {
-	return (handlers: IPromptHandlers<TInput, TOutput>): IPrompt<TInput, TOutput> => {
-		return { ...details, ...handlers };
-	};
+	function factory(handlers: Pick<IPromptDetails<TInput, TOutput>, "defaultValues"> & IPromptHandlersWithSubmit<TInput, TOutput>): IPrompt<TInput, TOutput>;
+	function factory(handlers: Pick<IPromptDetails<TInput, TOutput>, "defaultValues"> & IPromptHandlersWithoutSubmit): IPrompt<TInput, TOutput>;
+	function factory(handlers: (Pick<IPromptDetails<TInput, TOutput>, "defaultValues"> & IPromptHandlersWithSubmit<TInput, TOutput>) | IPromptHandlersWithoutSubmit): IPrompt<TInput, TOutput> {
+		return { ...details, ...handlers } as IPrompt<TInput, TOutput>;
+	}
+	return factory;
 }
 
 interface PrompterContextValue<TInput = unknown, TOutput = TInput> {
@@ -33,12 +43,6 @@ interface PrompterContextValue<TInput = unknown, TOutput = TInput> {
 }
 
 export const PrompterContext = createContext<PrompterContextValue>({ register: () => {}, unregister: () => {}, open: () => {}, active: null });
-
-export function usePrompter() {
-	const { active } = useContext(PrompterContext);
-
-	return { isPromptActive: !!active };
-}
 
 export function usePrompt<TInput, TOutput>(data: IPrompt<TInput, TOutput>) {
 	const ctx = useContext(PrompterContext);

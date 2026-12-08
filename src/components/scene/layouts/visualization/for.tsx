@@ -3,10 +3,13 @@ import type { IWrapGridObject } from "bsmap";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import type { Vector3Tuple } from "three";
 
-import { SONG_OFFSET } from "$/components/scene/constants";
+import { LANE_ROTATION_OFFSET } from "$/components/scene/constants";
 import type { ObjectResolverOptions } from "$/components/scene/helpers";
-import { HIGHEST_PRECISION } from "$/constants";
+import { useAppSelector } from "$/store/hooks";
+import { selectRotationLane } from "$/store/selectors";
+import { convertDegreesToRadians, normalizeAngle } from "$/utils";
 import { useVisualizationContext } from "./context";
+import VisualizationMover from "./mover";
 
 interface Props<T extends IWrapGridObject, Id extends EntityId> {
 	objects: T[];
@@ -18,21 +21,31 @@ interface Props<T extends IWrapGridObject, Id extends EntityId> {
 function VisualizationForGridObjects<T extends IWrapGridObject, Id extends EntityId>({ objects, resolveId, resolvePosition, resolveColor, children }: Props<T, Id>) {
 	const { cursorPosition, timescale, beatDepth } = useVisualizationContext();
 
-	const zPosition = useMemo(() => -SONG_OFFSET + (cursorPosition ?? 0) * beatDepth, [cursorPosition, beatDepth]);
+	const rotationLane = useAppSelector(selectRotationLane);
 
-	const adjustment = useMemo(() => beatDepth * HIGHEST_PRECISION, [beatDepth]);
+	const zPosition = useMemo(() => cursorPosition * beatDepth, [cursorPosition, beatDepth]);
 
-	return objects.map((data) => {
-		const id = resolveId(data);
-		const position = resolvePosition(data, { timescale, beatDepth });
-		const noteZPosition = zPosition + position[2] - adjustment;
-		return children(data, id, {
-			data,
-			position,
-			layers: 1,
-			transparent: noteZPosition > -SONG_OFFSET * 2,
-			color: resolveColor(data),
-		});
+	const lanes = useMemo(() => Array.from(Map.groupBy(objects, (obj) => normalizeAngle(obj.laneRotation))), [objects]);
+
+	return lanes.map(([yaw, objects]) => {
+		return (
+			<group key={`lane-${yaw}`} position-z={LANE_ROTATION_OFFSET} rotation-y={-convertDegreesToRadians(yaw - rotationLane)}>
+				<VisualizationMover>
+					{objects.map((data) => {
+						const id = resolveId(data);
+						const position = resolvePosition(data, { timescale, beatDepth, zOffset: LANE_ROTATION_OFFSET });
+						const noteZPosition = Number(zPosition) + position[2] + LANE_ROTATION_OFFSET;
+						return children(data, id, {
+							data,
+							position,
+							layers: 1,
+							transparent: noteZPosition > 0,
+							color: resolveColor(data),
+						});
+					})}
+				</VisualizationMover>
+			</group>
+		);
 	});
 }
 

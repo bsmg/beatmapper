@@ -1,17 +1,18 @@
+import { useHotkeyStore } from "@ark-ui/react/hotkeys";
 import { createToaster } from "@ark-ui/react/toast";
 import { toPascalCase } from "@std/text/to-pascal-case";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import type { MDXComponents } from "mdx/types";
-import { forwardRef } from "react";
+import { Fragment, forwardRef, useEffect } from "react";
 
 import { AppStore } from "$/_setup";
 import { EditorSidebar } from "$/components/app/templates/editor";
 import { MDX } from "$/components/ui/atoms";
-import { AnchorLink, List, Prompter, Shortcut, Toaster } from "$/components/ui/compositions";
-import { leaveEditor, startLoadingMap, updateAnnouncements, updateCursorPosition } from "$/store/actions";
+import { AnchorLink, List, Shortcut, Toaster } from "$/components/ui/compositions";
+import { leaveEditor, startLoadingMap, updateAnnouncements, updateCursorPosition, updateRotationLane } from "$/store/actions";
 import { selectAnnouncements, selectEditorOffset } from "$/store/selectors";
 import type { View } from "$/types";
-import { prompts } from "$:content";
+import { allPrompts } from "$:content";
 import { css, cx } from "$:styled-system/css";
 import { styled, Text } from "$:styled-system/jsx";
 
@@ -36,6 +37,8 @@ async function syncEditorLifecycle(cause: "enter" | "stay" | "leave", params: { 
 		if (cause !== "stay") {
 			AppStore.instance.dispatch(updateCursorPosition(selectEditorOffset(AppStore.instance.getState(), params.sid)));
 		}
+
+		AppStore.instance.dispatch(updateRotationLane(0));
 
 		lastParams = params;
 	};
@@ -74,7 +77,7 @@ export const Route = createFileRoute("/_/edit/$sid/$bid/_")({
 
 		return {
 			view: toPascalCase(context.view),
-			unseenPrompt: prompts.find((prompt) => !announcements.includes(prompt.id)),
+			unseenPrompt: allPrompts.find((prompt) => !announcements.includes(prompt.id)),
 		};
 	},
 	head: ({ params, loaderData }) => {
@@ -113,14 +116,23 @@ export const Route = createFileRoute("/_/edit/$sid/$bid/_")({
 });
 
 function RouteComponent() {
+	const store = useHotkeyStore();
+
+	useEffect(() => {
+		store.addScope("editor");
+		return () => {
+			store.removeScope("editor");
+		};
+	});
+
 	return (
-		<Prompter>
+		<Fragment>
 			<EditorSidebar />
 			<Wrapper>
 				<Outlet />
 			</Wrapper>
 			<Toaster toaster={EDITOR_TOASTER} />
-		</Prompter>
+		</Fragment>
 	);
 }
 

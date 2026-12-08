@@ -10,6 +10,7 @@ export const kbd = defineRecipe({
 		paddingInline: "0.75em",
 		lineHeight: "1.25em",
 		fontSize: "0.75em",
+		fontWeight: 500,
 		textTransform: "uppercase",
 		backgroundColor: "bg.muted",
 		color: "fg.muted",
@@ -17,6 +18,6 @@ export const kbd = defineRecipe({
 		borderBottomWidth: "lg",
 		borderColor: "border.muted",
 		borderRadius: "sm",
-		transform: "translateY(-0.125em)",
+		transform: "translateY(-0.25em)",
 	},
 });

@@ -21,7 +21,7 @@ import {
 	updateTickVolume,
 } from "$/store/actions";
 import { selectActiveSongId, selectActiveView } from "$/store/helpers/route.helpers";
-import { selectAllColorNotes, selectPlaybackRate, selectSongVolume, selectTickVolume, selectTimeProcessor } from "$/store/selectors";
+import { selectAllChains, selectAllColorNotes, selectPlaybackRate, selectSongVolume, selectTickVolume, selectTimeProcessor } from "$/store/selectors";
 import type { AppDispatch, AppExtraArgs, RootState } from "$/store/types";
 import { View } from "$/types";
 
@@ -43,6 +43,9 @@ export default function createAudioMiddleware({ songSample, tickSample, extra }:
 			const filestore = api.extra.getFilestore();
 			const songFile = await filestore.loadSongFile(action.meta.arg.songId);
 			songSample.loadFromFile(songFile);
+			songSample.changePlaybackRate(selectPlaybackRate(api.getState()));
+			songSample.changeVolume(selectSongVolume(api.getState()));
+			tickSample.changeVolume(selectTickVolume(api.getState()));
 		},
 	});
 	instance.startListening({
@@ -80,13 +83,22 @@ export default function createAudioMiddleware({ songSample, tickSample, extra }:
 		actionCreator: startPlayback,
 		effect: (_, api) => {
 			const state = api.getState();
-			const notes = selectAllColorNotes(state);
+			const playbackRate = selectPlaybackRate(state);
 			const songId = selectActiveSongId(api.extra.getRouter());
 			const timeProcessor = selectTimeProcessor(state, songId);
 			const { baseLatency } = api.extra.getAudioContext();
-			const delayInBeats = timeProcessor.toBeatTime(baseLatency);
+			const delayInBeats = timeProcessor.toBeatTime(baseLatency * playbackRate);
 
-			tickSchedule = notes.map((note) => note.time - delayInBeats).sort((a, b) => a - b);
+			const noteTicks = selectAllColorNotes(state).map((note) => note.time);
+			const chainTicks = selectAllChains(state).flatMap((chain) => {
+				const { time, tailTime, sliceCount, squish = 1 } = chain;
+				if (sliceCount <= 1) return [time];
+				const span = (tailTime - time) * squish;
+				const step = span / (sliceCount - 1);
+				return Array.from({ length: sliceCount }, (_, i) => time + step * i);
+			});
+
+			tickSchedule = [...noteTicks, ...chainTicks].map((note) => note - delayInBeats).sort((a, b) => a - b);
 		},
 	});
 	instance.startListening({

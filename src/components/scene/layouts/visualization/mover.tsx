@@ -1,24 +1,25 @@
-import type { Assign } from "@ark-ui/react";
 import { animated, useSpring } from "@react-spring/three";
 import type { PropsWithChildren } from "react";
 
+import { MOVEMENT_SPRING } from "$/components/scene/constants";
+import { useAppSelector } from "$/store/hooks";
+import { selectAnimateTrack } from "$/store/selectors";
 import { useVisualizationContext } from "./context";
 
-interface Props {
-	immediate?: boolean;
-}
-function VisualizationMover({ children, immediate }: Assign<PropsWithChildren, Props>) {
+function VisualizationMover({ children }: PropsWithChildren) {
 	const { cursorPosition, beatDepth } = useVisualizationContext();
 
-	const [spring] = useSpring<{ zPosition: number }>(() => {
-		return {
-			zPosition: cursorPosition * beatDepth,
-			immediate: immediate,
-			config: { tension: 360, friction: 22, mass: 0.4 },
-		};
-	}, [cursorPosition, beatDepth]);
+	const animateTrack = useAppSelector(selectAnimateTrack);
 
-	return <animated.group position-z={spring.zPosition}>{children}</animated.group>;
+	const [spring] = useSpring(() => {
+		return {
+			cursorPosition,
+			immediate: !animateTrack,
+			config: MOVEMENT_SPRING,
+		};
+	}, [cursorPosition, animateTrack]);
+
+	return <animated.group position-z={spring.cursorPosition.to((z) => z * beatDepth)}>{children}</animated.group>;
 }
 
 export default VisualizationMover;

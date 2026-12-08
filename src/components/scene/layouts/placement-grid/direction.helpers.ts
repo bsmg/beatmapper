@@ -30,7 +30,7 @@ export function resolveNoteDirectionForPlacementMode(initialPosition: Vector2Lik
 		// Angles in JS start at the 3 o'clock position (to the right), and count clockwise from 0 to 360.
 		// For mapping extensions, we need to start at 6 o'clock (down), and count clockwise from 1000 to 1360.
 		// First, let's reorient the JS angle to start down and go from 0 to 360.
-		const normalizedAngle = normalizeAngle(angle - 270);
+		const normalizedAngle = normalizeAngle(angle - 90);
 		// Then we just need to add 1000, to push it up into the right range.
 		return normalizedAngle + (isDot ? 2000 : 1000);
 	} else {

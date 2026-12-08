@@ -12,6 +12,8 @@ import {
 	type IV2CustomDataDifficulty,
 	type IV2CustomDataInfoDifficulty,
 	type IV2EditorInfo,
+	type IWrapBaseObject,
+	type IWrapBaseSlider,
 	type IWrapBeatmap,
 	type IWrapInfo,
 	type IWrapInfoColorScheme,
@@ -21,9 +23,8 @@ import {
 	toColorObject,
 } from "bsmap";
 
-import { DEFAULT_GRID } from "$/constants";
 import { type App, ColorSchemeKey, type IEditorData } from "$/types";
-import { deepAssign, ensureArray, ensureObject, hasKeys } from "$/utils";
+import { deepAssign, ensureObject, hasKeys } from "$/utils";
 import { deserializeCustomBookmark, resolveBookmarkId, serializeCustomBookmark } from "./bookmarks.helpers";
 import { deriveColorSchemeFromEnvironment } from "./colors.helpers";
 import { createDataFactory } from "./factory.helpers";
@@ -46,11 +47,12 @@ export function patchEnvironmentName<T extends EnvironmentName>(environment: str
 export function getEditorSettings(data: IWrapInfo): IEditorData {
 	const { editorSettings } = {
 		...(data.customData._editors?.Beatmapper as IV2EditorInfo & { editorSettings?: IEditorData }),
+		...(data.customData.editors?.Beatmapper as IV2EditorInfo & { editorSettings?: IEditorData }),
 	};
 
 	const activeCustomColors = Object.values(ColorSchemeKey).reduce(
 		(acc, key) => {
-			const color = data.difficulties.find((x) => x.customData[`_${key}`])?.customData[`_${key}`];
+			const color = data.difficulties.find((x) => x.customData[`${key}`])?.customData[`${key}`] ?? data.difficulties.find((x) => x.customData[`_${key}`])?.customData[`_${key}`];
 			acc[key as ColorSchemeKey] = color ? colorToHex(color).slice(0, 7) : null;
 			return acc;
 		},
@@ -58,7 +60,27 @@ export function getEditorSettings(data: IWrapInfo): IEditorData {
 	);
 
 	const isCustomColorsEnabled = data.difficulties.some((beatmap) => {
-		return hasKeys(beatmap.customData, "_colorLeft", "_colorRight", "_envColorLeft", "_envColorRight", "_envColorWhite", "_envColorLeftBoost", "_envColorRightBoost", "_envColorWhiteBoost", "_obstacleColor");
+		return hasKeys(
+			beatmap.customData,
+			"colorLeft",
+			"colorRight",
+			"envColorLeft",
+			"envColorRight",
+			"envColorWhite",
+			"envColorLeftBoost",
+			"envColorRightBoost",
+			"envColorWhiteBoost",
+			"obstacleColor",
+			"_colorLeft",
+			"_colorRight",
+			"_envColorLeft",
+			"_envColorRight",
+			"_envColorWhite",
+			"_envColorLeftBoost",
+			"_envColorRightBoost",
+			"_envColorWhiteBoost",
+			"_obstacleColor",
+		);
 	});
 
 	const customColors = ensureObject({
@@ -87,36 +109,22 @@ export function createInfoEditorData(data: Omit<App.ISong, "id">) {
 	const mappingExtensions = data.modSettings.mappingExtensions;
 
 	return {
-		_editors: {
-			_lastEditedBy: "Beatmapper",
-			Beatmapper: {
-				version: version,
-				editorSettings: {
-					id: createSongId(data),
-					readonly: data.demo,
-					createdAt: data.createdAt,
-					lastOpenedAt: data.lastOpenedAt,
-					lastOpenedBeatmapId: data.selectedDifficulty,
-					modSettings: ensureObject({
-						mappingExtensions: ensureObject({
-							isEnabled: mappingExtensions?.isEnabled ? true : undefined,
-							numCols: mappingExtensions?.numCols !== DEFAULT_GRID.numCols ? mappingExtensions?.numCols : undefined,
-							numRows: mappingExtensions?.numRows !== DEFAULT_GRID.numRows ? mappingExtensions?.numRows : undefined,
-							colWidth: mappingExtensions?.colWidth !== DEFAULT_GRID.colWidth ? mappingExtensions?.colWidth : undefined,
-							rowHeight: mappingExtensions?.rowHeight !== DEFAULT_GRID.rowHeight ? mappingExtensions?.rowHeight : undefined,
-							colOffset: mappingExtensions?.colOffset !== DEFAULT_GRID.colOffset ? mappingExtensions?.colOffset : undefined,
-							rowOffset: mappingExtensions?.rowOffset !== DEFAULT_GRID.rowOffset ? mappingExtensions?.rowOffset : undefined,
-						}),
-					}),
-				},
-			},
+		version: version,
+		editorSettings: {
+			id: createSongId(data),
+			createdAt: data.createdAt,
+			lastOpenedAt: data.lastOpenedAt,
+			lastOpenedBeatmapId: data.selectedDifficulty,
+			modSettings: ensureObject({
+				mappingExtensions: ensureObject({ ...mappingExtensions }),
+			}),
 		},
 	};
 }
 
 export const { serialize: serializeInfoContents, deserialize: deserializeInfoContents } = createDataFactory({
 	container: {
-		serialize: function serializeInfoContents(data: Omit<App.ISong, "id">, options: { songDuration?: number | null }) {
+		serialize: function serializeInfoContents(data: Omit<App.ISong, "id">, { songDuration }: { version: number; songDuration?: number | null }) {
 			const envColorScheme = deriveColorSchemeFromEnvironment(data.environment);
 
 			const allColorSchemes = Object.entries(data.colorSchemesById).map(([name, scheme]): IWrapInfoColorScheme => {
@@ -150,7 +158,7 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 					filename: data.songFilename,
 					audioDataFilename: "AudioData.dat",
 					bpm: data.bpm,
-					duration: options.songDuration ?? undefined,
+					duration: songDuration ?? undefined,
 					previewStartTime: data.previewStartTime,
 					previewDuration: data.previewDuration,
 				},
@@ -176,21 +184,35 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 							lighters: beatmap.lighters.filter((x) => x.length > 0),
 						},
 						customData: ensureObject<IV2CustomDataInfoDifficulty>({
-							_colorLeft: !!customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
-							_colorRight: !!customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
-							_obstacleColor: !!customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
-							_envColorLeft: !!customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
-							_envColorRight: !!customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
-							_envColorWhite: !!customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
-							_envColorLeftBoost: !!customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
-							_envColorRightBoost: !!customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
-							_envColorWhiteBoost: !!customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
-							_difficultyLabel: beatmap.customLabel !== "" ? beatmap.customLabel : undefined,
+							_colorLeft: customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
+							colorLeft: customColors?.isEnabled && customColors?.colorLeft ? toColorObject(customColors.colorLeft) : undefined,
+							_colorRight: customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
+							colorRight: customColors?.isEnabled && customColors?.colorRight ? toColorObject(customColors.colorRight) : undefined,
+							_obstacleColor: customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
+							obstacleColor: customColors?.isEnabled && customColors?.obstacleColor ? toColorObject(customColors.obstacleColor) : undefined,
+							_envColorLeft: customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
+							envColorLeft: customColors?.isEnabled && customColors?.envColorLeft ? toColorObject(customColors.envColorLeft) : undefined,
+							_envColorRight: customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
+							envColorRight: customColors?.isEnabled && customColors?.envColorRight ? toColorObject(customColors.envColorRight) : undefined,
+							_envColorWhite: customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
+							envColorWhite: customColors?.isEnabled && customColors?.envColorWhite ? toColorObject(customColors.envColorWhite) : undefined,
+							_envColorLeftBoost: customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
+							envColorLeftBoost: customColors?.isEnabled && customColors?.envColorLeftBoost ? toColorObject(customColors.envColorLeftBoost) : undefined,
+							_envColorRightBoost: customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
+							envColorRightBoost: customColors?.isEnabled && customColors?.envColorRightBoost ? toColorObject(customColors.envColorRightBoost) : undefined,
+							_envColorWhiteBoost: customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
+							envColorWhiteBoost: customColors?.isEnabled && customColors?.envColorWhiteBoost ? toColorObject(customColors.envColorWhiteBoost) : undefined,
+							_difficultyLabel: beatmap.customLabel ?? undefined,
+							difficultyLabel: beatmap.customLabel ?? undefined,
 							_editorOffset: data.offset !== 0 ? data.offset : undefined,
+							editorOffset: data.offset !== 0 ? data.offset : undefined,
 						}),
 					});
 				}),
-				customData: createInfoEditorData(data),
+				customData: {
+					_editors: { _lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) },
+					editors: { lastEditedBy: "Beatmapper", Beatmapper: createInfoEditorData(data) },
+				},
 			});
 		},
 		deserialize: function deserializeInfoContents(data: IWrapInfo, options: { readonly?: boolean }): Omit<App.ISong, "id"> {
@@ -224,12 +246,12 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 					colorSchemeName: beatmap.colorSchemeId >= 0 ? data.colorSchemes.map((x) => x.name)[beatmap.colorSchemeId] : null,
 					mappers: beatmap.authors.mappers.filter((x) => x.length > 0),
 					lighters: beatmap.authors.lighters.filter((x) => x.length > 0),
-					customLabel: beatmap.customData?._difficultyLabel,
+					customLabel: beatmap.customData?.difficultyLabel ?? beatmap.customData?._difficultyLabel,
 				});
 				return acc;
 			}, {});
 
-			const { id, readonly, createdAt, lastOpenedAt, lastOpenedBeatmapId, modSettings } = getEditorSettings(data);
+			const { id, createdAt, lastOpenedAt, lastOpenedBeatmapId, modSettings } = getEditorSettings(data);
 
 			return createAppSong({
 				id: id,
@@ -237,7 +259,7 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 				subName: data.song.subTitle,
 				artistName: data.song.author,
 				bpm: data.audio.bpm,
-				offset: data.difficulties[0]?.customData._editorOffset,
+				offset: data.difficulties[0]?.customData?.editorOffset ?? data.difficulties[0]?.customData?._editorOffset,
 				previewStartTime: data.audio.previewStartTime,
 				previewDuration: data.audio.previewDuration,
 				environment: patchEnvironmentName<EnvironmentV2Name | EnvironmentV3Name>(data.environmentNames[0] ?? data.environmentBase.normal ?? EnvironmentName[0]),
@@ -245,7 +267,7 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 				coverArtFilename: data.coverImageFilename,
 				difficultiesById: beatmapsById,
 				colorSchemesById: colorSchemesById,
-				demo: readonly ?? options.readonly,
+				demo: options.readonly,
 				createdAt: createdAt,
 				lastOpenedAt: lastOpenedAt,
 				selectedDifficulty: lastOpenedBeatmapId,
@@ -255,18 +277,24 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 	},
 });
 
-function shiftByOffset<T extends { time: number }>(options: { editorOffsetInBeats: number }) {
-	return (item: T) => ({ ...item, time: item.time + options.editorOffsetInBeats }) as T;
+function shiftByOffset<T extends Pick<IWrapBaseObject, "time"> | Pick<IWrapBaseSlider, "time" | "tailTime">>(options: { editorOffsetInBeats: number }) {
+	return (item: T) => {
+		if ("tailTime" in item) return { ...item, time: item.time + options.editorOffsetInBeats, tailTime: item.tailTime + options.editorOffsetInBeats } as T;
+		return { ...item, time: item.time + options.editorOffsetInBeats } as T;
+	};
 }
 
 export const { serialize: serializeBeatmapContents, deserialize: deserializeBeatmapContents } = createDataFactory({
 	container: {
-		serialize: function serializeBeatmapContents(data: Partial<App.IBeatmapEntities>, { version, editorOffsetInBeats }: { version: number; editorOffsetInBeats: number }) {
+		serialize: function serializeBeatmapContents(data: Partial<App.IBeatmapEntities>, { editorOffsetInBeats }: { version: number; editorOffsetInBeats: number }) {
 			const notes = data.notes?.map(shiftByOffset({ editorOffsetInBeats }));
 			const bombs = data.bombs?.map(shiftByOffset({ editorOffsetInBeats }));
 			const obstacles = data.obstacles?.map(shiftByOffset({ editorOffsetInBeats }));
+			const arcs = data.arcs?.map(shiftByOffset({ editorOffsetInBeats }));
+			const chains = data.chains?.map(shiftByOffset({ editorOffsetInBeats }));
 			const basicEvents = data.basicEvents?.map(shiftByOffset({ editorOffsetInBeats }));
 			const boostEvents = data.boostEvents?.map(shiftByOffset({ editorOffsetInBeats }));
+			const njsEvents = data.njsEvents?.map(shiftByOffset({ editorOffsetInBeats }));
 			const bookmarks = data.bookmarks?.map(shiftByOffset({ editorOffsetInBeats }));
 
 			return createBeatmap({
@@ -274,17 +302,20 @@ export const { serialize: serializeBeatmapContents, deserialize: deserializeBeat
 					colorNotes: notes,
 					bombNotes: bombs,
 					obstacles: obstacles,
+					arcs: arcs,
+					chains: chains,
+					njsEvents: njsEvents,
 					customData: ensureObject<IV2CustomDataDifficulty>({
-						_bookmarks: version === 2 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV2ObjectFn) ?? []) : undefined,
-						bookmarks: version === 3 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV3ObjectFn) ?? []) : undefined,
+						_bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 2, {})).sort(sortV2ObjectFn) ?? [],
+						bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 3, {})).sort(sortV3ObjectFn) ?? [],
 					}),
 				},
 				lightshow: {
 					basicEvents: basicEvents,
 					colorBoostEvents: boostEvents,
 					customData: ensureObject<IV2CustomDataDifficulty>({
-						_bookmarks: version === 2 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV2ObjectFn) ?? []) : undefined,
-						bookmarks: version === 3 ? ensureArray(bookmarks?.map((x) => serializeCustomBookmark(x, version, {})).sort(sortV3ObjectFn) ?? []) : undefined,
+						_bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 2, {})).sort(sortV2ObjectFn) ?? [],
+						bookmarks: bookmarks?.map((x) => serializeCustomBookmark(x, 3, {})).sort(sortV3ObjectFn) ?? [],
 					}),
 				},
 				customData: {
@@ -296,25 +327,30 @@ export const { serialize: serializeBeatmapContents, deserialize: deserializeBeat
 			const notes = data.difficulty.colorNotes;
 			const bombs = data.difficulty.bombNotes;
 			const obstacles = data.difficulty.obstacles;
+			const arcs = data.difficulty.arcs;
+			const chains = data.difficulty.chains;
+			const njsEvents = data.difficulty.njsEvents;
 			const basicEvents = data.lightshow.basicEvents;
 			const boostEvents = data.lightshow.colorBoostEvents;
 
-			const bookmarks = distinctBy(
-				[
-					...(data.customData?.bookmarks ?? []),
-					...distinct([...(data.difficulty.customData._bookmarks ?? []), ...(data.difficulty.customData.bookmarks ?? []), ...(data.lightshow.customData?._bookmarks ?? []), ...(data.lightshow.customData?.bookmarks ?? [])]).map((x) => {
+			const bookmarks =
+				data.customData?.bookmarks ??
+				distinctBy(
+					distinct([...(data.difficulty.customData._bookmarks ?? []), ...(data.difficulty.customData.bookmarks ?? []), ...(data.lightshow.customData?._bookmarks ?? []), ...(data.lightshow.customData?.bookmarks ?? [])]).map((x) => {
 						return deserializeCustomBookmark(x, null, {});
 					}),
-				],
-				resolveBookmarkId,
-			).sort(sortObjectFn);
+					resolveBookmarkId,
+				).sort(sortObjectFn);
 
 			return {
 				notes: notes?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 				bombs: bombs?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 				obstacles: obstacles?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
+				arcs: arcs?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
+				chains: chains?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 				basicEvents: basicEvents?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 				boostEvents: boostEvents?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
+				njsEvents: njsEvents?.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 				bookmarks: bookmarks.map(shiftByOffset({ editorOffsetInBeats: -editorOffsetInBeats })),
 			};
 		},

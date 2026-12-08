@@ -1,31 +1,42 @@
 export { cycleToNextTool, cycleToPrevTool, deselectAllEntities, finishLoadingMap, leaveEditor, loadAudioDataContents, loadBeatmapContents, loadSongFile, selectAllEntities, selectAllEntitiesInRange, startLoadingMap } from "./features/actions";
-export { finishManagingNoteSelection, removeGridPreset, startManagingNoteSelection, updateNotesEditorDefaultObstacleDuration, updateNotesEditorDirection, updateNotesEditorTool, upsertGridPreset, upsertGridPresets } from "./features/beatmap.slice";
+export { finishManagingNoteSelection, removeGridPreset, startManagingNoteSelection, updateNotesEditorColor, updateNotesEditorDirection, updateNotesEditorType, upsertGridPreset, upsertGridPresets } from "./features/beatmap.slice";
 export { addBookmark, removeBookmark } from "./features/bookmarks.slice";
 export { setClipboardData } from "./features/clipboard.slice";
 export { loadGridPreset, saveGridPreset } from "./features/editor.thunks";
-export { copySelection, cutSelection, mirrorSelection, nudgeSelection, pasteSelection, toggleSelectAllEntities } from "./features/entities.thunks";
+export { copySelection, cutSelection, nudgeSelection, pasteSelection, toggleSelectAllEntities } from "./features/entities.thunks";
 export {
 	addBasicEvent,
 	addBoostEvent,
+	addNjsEvent,
 	clearEventHistory,
 	deselectBasicEvent,
 	deselectBoostEvent,
+	deselectNjsEvent,
 	drawEventSelectionBox,
+	mirrorAllSelectedEvents,
 	nudgeAllSelectedEvents,
 	redoEvents,
 	removeAllSelectedEvents,
 	removeBasicEvent,
 	removeBoostEvent,
+	removeNjsEvent,
 	selectBasicEvent,
 	selectBoostEvent,
+	selectNjsEvent,
 	undoEvents,
+	updateAllSelectedEvents,
 	updateBasicEvent,
 	updateBoostEvent,
+	updateNjsEvent,
 	upsertEvents,
 } from "./features/events.slice";
 export { init, updateProcessingImport } from "./features/global.slice";
 export {
+	decrementEventsEditorTrackHeight,
+	decrementEventsEditorTrackOpacity,
 	decrementEventsEditorZoomLevel,
+	incrementEventsEditorTrackHeight,
+	incrementEventsEditorTrackOpacity,
 	incrementEventsEditorZoomLevel,
 	updateEventsEditorColor,
 	updateEventsEditorCursor,
@@ -40,62 +51,79 @@ export {
 } from "./features/lightshow.slice";
 export {
 	decrementPlaybackRate,
+	decrementRotationLane,
 	decrementSnap,
 	decrementSongVolume,
 	decrementTickVolume,
+	decrementTrackScale,
 	incrementPlaybackRate,
+	incrementRotationLane,
 	incrementSnap,
 	incrementSongVolume,
 	incrementTickVolume,
+	incrementTrackScale,
 	pausePlayback,
 	startPlayback,
 	stopPlayback,
 	tick,
 	updateCursorPosition,
+	updateHighestPrecision,
 	updatePlaybackRate,
+	updateRotationLane,
+	updateRotationStep,
 	updateSnap,
 	updateSongVolume,
 	updateTickType,
 	updateTickVolume,
 	updateTrackScale,
+	updateWindowSize,
 } from "./features/navigation.slice";
 export {
+	addArc,
 	addBombNote,
+	addChain,
 	addColorNote,
 	addObstacle,
 	clearObjectHistory,
 	deselectAllObjectsOfType,
+	deselectArc,
 	deselectBombNote,
+	deselectChain,
 	deselectColorNote,
 	deselectObstacle,
 	mirrorAllSelectedObjects,
 	nudgeAllSelectedObjects,
 	redoObjects,
 	removeAllSelectedObjects,
+	removeArc,
 	removeBombNote,
+	removeChain,
 	removeColorNote,
 	removeObstacle,
+	rotateAllSelectedObjects,
+	selectArc,
 	selectBombNote,
+	selectChain,
 	selectColorNote,
 	selectObstacle,
 	undoObjects,
-	updateAllSelectedObstacles,
+	updateAllSelectedObjects,
+	updateArc,
+	updateChain,
 	updateColorNote,
 	updateObstacle,
 	upsertObjects,
 } from "./features/objects.slice";
 export {
-	jumpBackwards,
-	jumpForwards,
 	jumpToBeat,
-	jumpToEnd,
-	jumpToStart,
+	jumpToNextMarker,
+	jumpToNextWindow,
+	jumpToPrevMarker,
+	jumpToPrevWindow,
 	jumpToTime,
-	moveBackwards,
-	moveForwards,
 	togglePlayback,
 } from "./features/playback.thunks";
 export { addBeatmap, addColorScheme, addSong, addSongFromFile, copyBeatmap, removeBeatmap, removeColorScheme, removeSong, updateBeatmap, updateColorScheme, updateCustomColors, updateGridSize, updateModuleEnabled, updateSelectedBeatmap, updateSong, upsertSongs } from "./features/songs.slice";
-export { updateAnnouncements, updateBloomEnabled, updateNew, updateObstaclePlacementMode, updatePacerWait, updateRenderScale, updateUsername } from "./features/user.slice";
+export { updateAnnouncements, updateBloomEnabled, updateNew, updatePacerWait, updateRenderScale, updateUsername, updateUserObstacleExtendedLanes, updateUserObstaclePlacementMode } from "./features/user.slice";
 export { saveMapFiles } from "./middleware/backup.middleware";
 export { downloadMapFiles } from "./middleware/packaging.middleware";

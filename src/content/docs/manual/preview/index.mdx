@@ -7,15 +7,27 @@ prev: manual/events
 next: manual/publishing
 ---
 
-When editing notes and events in the other views, it can be hard to get a sense for what the final product will be like in-game.
-While there is no substitute for loading up the game in VR and playtesting the map for yourself, the "Preview" view will try to come as close as possible. 
+When editing objects and events within other views, it can be hard to get a sense for what the final product will be like in-game.
+While there is no substitute for loading up the game in VR and playtesting the map for yourself, the "Preview" view will try to come as close as possible.
 
-This view will showcase all of your lighting events in action, as well as objects spawning in a fashion similar to the game, taking things like Note Jump Speed and Start Beat Offset into account.
+This view will showcase all of your lighting events in action, as well as objects spawning in a fashion similar to the game,
+taking things like Note Jump Speed and Start Beat Offset into account.
 
 > [!caution]
 > This video features flashing, strobing lights.
 
-<video src='../../../media/videos/preview-visualization.mp4' muted loop controls style={{ width: '100%' }}/>
+![](../../../media/videos/preview-visualization.mp4)
 
-While it will never be a perfect 1-to-1 recreation, since there's obviously limitations in terms of graphical capabilities on web environments, 
+While it will never be a perfect 1-to-1 recreation, since there's obviously limitations in terms of graphical capabilities on web environments,
 the aim is to give you a decent enough visualization of how all of the components in your map come together and give you more confidence in the end result.
+
+## Status Bar Controls
+
+We display a few cosmetic stats within the bottom-left section of the status bar to indicate useful stats for the active beatmap:
+
+![](../../../media/images/preview-status-bar.png)
+
+- The first is "**Notes per second**", which indicates the average frequency of notes across the entire beatmap.
+  You can use this as a baseline metric to compare the relative difficulty progression across beatmaps.
+- The second is "**Current NJS**", which indicates the current _Jump Speed_ at the given cursor position.
+  It's a very good reference for maps that use variable jump speeds.

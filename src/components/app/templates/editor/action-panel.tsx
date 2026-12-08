@@ -1,23 +1,21 @@
-import { useParams } from "@tanstack/react-router";
+import { useHotkey } from "@ark-ui/react/hotkeys";
+import { useParams, useRouteContext } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
+import { getHotkeyCategory, getHotkeyScopes } from "$/components/app/helpers";
 import { ActionPanel } from "$/components/app/layouts";
-import { useOnKeydown } from "$/components/hooks/use-on-keydown";
 import { useUpdateEffect } from "$/components/hooks/use-update-effect";
 import { Match, Switch } from "$/components/ui/atoms";
 import { useAppSelector } from "$/store/hooks";
-import { selectAllSelectedBombNotes, selectAllSelectedColorNotes, selectAllSelectedObstacles, selectModuleEnabled } from "$/store/selectors";
-import { DefaultActionPanelGroup, GridActionPanelGroup, GridPresetsActionPanelGroup, NoteDirectionActionPanelGroup, NoteToolActionPanelGroup, ObstaclesActionPanelGroup, SelectionActionPanelGroup } from "./action-panel-groups";
+import { selectAnySelectedObjects, selectModuleEnabled } from "$/store/selectors";
+import { DefaultActionPanelGroup, GridActionPanelGroup, GridPresetsActionPanelGroup, NoteDirectionActionPanelGroup, NoteToolActionPanelGroup, SelectionActionPanelGroup } from "./action-panel-groups";
 
 function EditorActionPanel() {
 	const { sid } = useParams({ from: "/_/edit/$sid/$bid/_" });
+	const { view } = useRouteContext({ from: "/_/edit/$sid/$bid/_/_scene/notes" });
 
-	const selectedBlocks = useAppSelector(selectAllSelectedColorNotes);
-	const selectedMines = useAppSelector(selectAllSelectedBombNotes);
-	const selectedObstacles = useAppSelector(selectAllSelectedObstacles);
+	const isAnythingSelected = useAppSelector(selectAnySelectedObjects);
 	const isMappingExtensionsEnabled = useAppSelector((state) => selectModuleEnabled(state, sid, "mappingExtensions"));
-
-	const isAnythingSelected = useMemo(() => selectedBlocks.length > 0 || selectedObstacles.length > 0 || selectedMines.length > 0, [selectedBlocks, selectedObstacles, selectedMines]);
 
 	const [showGridConfig, setShowGridConfig] = useState(false);
 
@@ -26,13 +24,12 @@ function EditorActionPanel() {
 			// If the user selects something while the grid panel is open, switch to the selection panel
 			setShowGridConfig(false);
 		}
-	}, [selectedBlocks.length + selectedMines.length + selectedObstacles.length]);
+	}, [isAnythingSelected]);
 
-	useOnKeydown("KeyG", () => {
-		if (isMappingExtensionsEnabled) {
-			setShowGridConfig((currentVal) => !currentVal);
-		}
-	}, [isMappingExtensionsEnabled]);
+	const scopes = useMemo(() => getHotkeyScopes(view), [view]);
+	const category = useMemo(() => getHotkeyCategory(scopes), [scopes]);
+
+	useHotkey({ scopes, category, label: "Customize Grid (Mapping Extensions)", hotkey: "G", enabled: () => isMappingExtensionsEnabled, action: () => setShowGridConfig((currentVal) => !currentVal) });
 
 	return (
 		<ActionPanel.Root>
@@ -48,7 +45,6 @@ function EditorActionPanel() {
 				</Match>
 				<Match when={isAnythingSelected}>
 					<SelectionActionPanelGroup />
-					<ObstaclesActionPanelGroup />
 					<DefaultActionPanelGroup handleGridConfigClick={() => setShowGridConfig(true)} />
 				</Match>
 			</Switch>

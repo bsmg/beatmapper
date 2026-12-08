@@ -19,29 +19,30 @@ import {
 	updateEventsEditorTrackOpacity,
 	updateEventsEditorWindowLock,
 	updateEventsEditorZoomLevel,
+	updateHighestPrecision,
 	updateNew,
-	updateNotesEditorDefaultObstacleDuration,
+	updateNotesEditorColor,
 	updateNotesEditorDirection,
-	updateNotesEditorTool,
-	updateObstaclePlacementMode,
+	updateNotesEditorType,
 	updatePacerWait,
 	updatePlaybackRate,
 	updateRenderScale,
+	updateRotationStep,
 	updateSnap,
 	updateSongVolume,
 	updateTickType,
 	updateTickVolume,
 	updateTrackScale,
 	updateUsername,
+	updateUserObstaclePlacementMode,
+	updateWindowSize,
 	upsertGridPresets,
 	upsertSongs,
 } from "$/store/actions";
 import {
 	selectAllGridPresetIds,
 	selectAnnouncements,
-	selectBeatDepth,
 	selectBloomEnabled,
-	selectDefaultObstacleDuration,
 	selectEventsEditorColor,
 	selectEventsEditorEditMode,
 	selectEventsEditorMirrorLock,
@@ -52,22 +53,27 @@ import {
 	selectEventsEditorWindowLock,
 	selectEventsEditorZoomLevel,
 	selectGridPresetById,
+	selectHighestPrecision,
 	selectNew,
+	selectNotesEditorColor,
 	selectNotesEditorDirection,
-	selectNotesEditorTool,
+	selectNotesEditorType,
 	selectPacerWait,
 	selectPlaybackRate,
 	selectRenderScale,
+	selectRotationStep,
 	selectSnap,
 	selectSongById,
 	selectSongIds,
 	selectSongVolume,
 	selectTickType,
 	selectTickVolume,
+	selectTrackScale,
 	selectUsername,
 	selectUserObstaclePlacementMode,
+	selectWindowSize,
 } from "$/store/selectors";
-import { type App, type BeatmapId, EventColor, EventEditMode, EventTool, type IGridPresets, type Member, ObjectTool, ObstaclePlacementMode } from "$/types";
+import { type App, type BeatmapId, EventColor, EventEditMode, EventTool, type IGridPresets, type Member, ObjectColor, ObjectType, ObstaclePlacementMode } from "$/types";
 import { createEntityStorageStrategy, createEnumerableStorageObserver, createKeyValueStorageStrategy, createStorageEnhancer } from "./storage.enhancer";
 
 const STORAGE_PREFIX = location.hostname === "localhost" ? "beatmapper" : "";
@@ -120,7 +126,7 @@ const createAppEntityStorageDriver = createDriver<LegacyStorageSchema & { songs:
 										colorSchemeName: null,
 										mappers: song.mapAuthorName ? song.mapAuthorName.split(", ") : [],
 										lighters: [],
-										customLabel: beatmap.customLabel !== "" ? beatmap.customLabel : undefined,
+										customLabel: beatmap.customLabel !== "" ? beatmap.customLabel : null,
 									};
 									return acc;
 								},
@@ -177,10 +183,26 @@ export function createAppEnhancers() {
 				selectValue: selectBloomEnabled,
 				hydrateValue: updateBloomEnabled,
 			},
-			"controls.obstacles": createEnumerableStorageObserver(ObstaclePlacementMode, {
+			"controls.obstacles.mode": createEnumerableStorageObserver(ObstaclePlacementMode, {
 				selectValue: selectUserObstaclePlacementMode,
-				hydrateValue: updateObstaclePlacementMode,
+				hydrateValue: updateUserObstaclePlacementMode,
 			}),
+			"controls.obstacles.lanes": createEnumerableStorageObserver(ObstaclePlacementMode, {
+				selectValue: selectUserObstaclePlacementMode,
+				hydrateValue: updateUserObstaclePlacementMode,
+			}),
+			"controls.window": {
+				selectValue: selectWindowSize,
+				hydrateValue: updateWindowSize,
+			},
+			"controls.precision": {
+				selectValue: selectHighestPrecision,
+				hydrateValue: updateHighestPrecision,
+			},
+			"controls.rotation": {
+				selectValue: selectRotationStep,
+				hydrateValue: updateRotationStep,
+			},
 			"advanced.wait": {
 				selectValue: selectPacerWait,
 				hydrateValue: updatePacerWait,
@@ -196,7 +218,7 @@ export function createAppEnhancers() {
 				hydrateValue: updateSnap,
 			},
 			"track.spacing": {
-				selectValue: selectBeatDepth,
+				selectValue: selectTrackScale,
 				hydrateValue: updateTrackScale,
 			},
 			"playback.rate": {
@@ -215,17 +237,17 @@ export function createAppEnhancers() {
 				selectValue: selectTickType,
 				hydrateValue: updateTickType,
 			},
-			"notes.tool": createEnumerableStorageObserver(ObjectTool, {
-				selectValue: selectNotesEditorTool,
-				hydrateValue: updateNotesEditorTool,
+			"notes.type": createEnumerableStorageObserver(ObjectType, {
+				selectValue: selectNotesEditorType,
+				hydrateValue: updateNotesEditorType,
+			}),
+			"notes.color": createEnumerableStorageObserver(ObjectColor, {
+				selectValue: selectNotesEditorColor,
+				hydrateValue: updateNotesEditorColor,
 			}),
 			"notes.direction": {
 				selectValue: selectNotesEditorDirection,
 				hydrateValue: updateNotesEditorDirection,
-			},
-			"notes.duration": {
-				selectValue: selectDefaultObstacleDuration,
-				hydrateValue: updateNotesEditorDefaultObstacleDuration,
 			},
 			"events.mode": createEnumerableStorageObserver(EventEditMode, {
 				selectValue: selectEventsEditorEditMode,

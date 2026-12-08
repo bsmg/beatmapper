@@ -1,16 +1,20 @@
 import { createAction, createSlice } from "@reduxjs/toolkit";
 
-import { SNAPPING_INCREMENT_VALUES } from "$/constants/editor.constants";
+import { calculateRotationStep } from "$/helpers/editor.helpers";
 import type { AppThunkApiConfig } from "$/store/types";
-import { createIncrementByIndexPayloadActionCreator, createIncrementByValuePayloadActionCreator, createThunk, type GetShallowThunkAPI } from "$/store/utils/thunk.utils";
-import { clamp } from "$/utils";
+import { createIncrementByValuePayloadActionCreator, createThunk, type GetShallowThunkAPI } from "$/store/utils/thunk.utils";
+import { clamp, normalizeAngle } from "$/utils";
 import { leaveEditor, loadSongFile } from "./actions";
 
 const initialState = {
 	isPlaying: false,
 	cursorPosition: 0,
+	rotationLane: 0,
 	duration: null as number | null,
 	snapTo: 0.5,
+	rotationStep: 15,
+	highestPrecision: 0.03125, // 1/32
+	windowSize: 32,
 	beatDepth: 9,
 	animateBlockMotion: true,
 	animateRingMotion: true,
@@ -26,9 +30,13 @@ const slice = createSlice({
 	selectors: {
 		selectPlaying: (state) => state.isPlaying,
 		selectCursorPosition: (state) => state.cursorPosition,
+		selectRotationLane: (state) => state.rotationLane,
 		selectDuration: (state) => state.duration,
 		selectSnap: (state) => state.snapTo,
-		selectBeatDepth: (state) => state.beatDepth,
+		selectRotationStep: (state) => state.rotationStep,
+		selectHighestPrecision: (state) => state.highestPrecision,
+		selectWindowSize: (state) => state.windowSize,
+		selectTrackScale: (state) => state.beatDepth,
 		selectAnimateTrack: (state) => state.animateBlockMotion,
 		selectAnimateEnvironment: (state) => state.animateRingMotion,
 		selectPlaybackRate: (state) => state.playbackRate,
@@ -41,6 +49,9 @@ const slice = createSlice({
 			updateCursorPosition: api.reducer<number>((state, action) => {
 				return { ...state, cursorPosition: clamp(action.payload, 0, state.duration ?? action.payload), animateBlockMotion: true };
 			}),
+			updateRotationLane: api.reducer<number>((state, action) => {
+				return { ...state, rotationLane: normalizeAngle(action.payload) };
+			}),
 			startPlayback: api.reducer((state) => {
 				return { ...state, isPlaying: true, animateBlockMotion: false, animateRingMotion: true };
 			}),
@@ -52,6 +63,15 @@ const slice = createSlice({
 			}),
 			updateSnap: api.reducer<number>((state, action) => {
 				return { ...state, snapTo: action.payload };
+			}),
+			updateRotationStep: api.reducer<number>((state, action) => {
+				return { ...state, rotationStep: action.payload };
+			}),
+			updateHighestPrecision: api.reducer<number>((state, action) => {
+				return { ...state, highestPrecision: action.payload };
+			}),
+			updateWindowSize: api.reducer<number>((state, action) => {
+				return { ...state, windowSize: action.payload };
 			}),
 			updateTrackScale: api.reducer<number>((state, action) => {
 				return { ...state, beatDepth: action.payload };
@@ -84,19 +104,56 @@ const slice = createSlice({
 	},
 });
 
-export const { selectPlaying, selectCursorPosition, selectDuration, selectSnap, selectBeatDepth, selectAnimateTrack, selectAnimateEnvironment, selectPlaybackRate, selectSongVolume, selectTickVolume, selectTickType } = slice.getSelectors(slice.selectSlice);
+export const { selectPlaying, selectCursorPosition, selectRotationLane, selectDuration, selectSnap, selectRotationStep, selectHighestPrecision, selectWindowSize, selectTrackScale, selectAnimateTrack, selectAnimateEnvironment, selectPlaybackRate, selectSongVolume, selectTickVolume, selectTickType } = slice.getSelectors(
+	slice.selectSlice,
+);
 
-export const { updateCursorPosition, startPlayback, pausePlayback, stopPlayback, updateTrackScale, updatePlaybackRate, updateSongVolume, updateTickVolume, updateTickType, updateSnap } = slice.actions;
+export const { updateCursorPosition, updateRotationLane, startPlayback, pausePlayback, stopPlayback, updateTrackScale, updatePlaybackRate, updateSongVolume, updateTickVolume, updateTickType, updateSnap, updateRotationStep, updateHighestPrecision, updateWindowSize } = slice.actions;
 
 export const tick = createAction("tick", (args: { cursorPosition: number; lastBeat: number; currentBeat: number }) => {
 	return { payload: { ...args } };
 });
 
+function calculateNextSnap(currentSnap: number, options: { delta: number; highestPrecision: number }): number {
+	const nextSnap = options.delta > 0 ? currentSnap * 2 : currentSnap / 2;
+
+	if (options.delta < 0 && (currentSnap <= options.highestPrecision || nextSnap < options.highestPrecision)) {
+		return currentSnap;
+	}
+	return clamp(nextSnap, options.highestPrecision, 1);
+}
+
 export const incrementSnap = createThunk("incrementSnap", (_, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
-	return createIncrementByIndexPayloadActionCreator(SNAPPING_INCREMENT_VALUES, selectSnap, updateSnap)({ delta: 1 }, api);
+	const currentSnap = selectSnap(api.getState());
+	const highestPrecision = selectHighestPrecision(api.getState());
+	const nextSnap = calculateNextSnap(currentSnap, { delta: 1, highestPrecision });
+	return api.dispatch(updateSnap(nextSnap));
 });
 export const decrementSnap = createThunk("decrementSnap", (_, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
-	return createIncrementByIndexPayloadActionCreator(SNAPPING_INCREMENT_VALUES, selectSnap, updateSnap)({ delta: -1 }, api);
+	const currentSnap = selectSnap(api.getState());
+	const highestPrecision = selectHighestPrecision(api.getState());
+	const nextSnap = calculateNextSnap(currentSnap, { delta: -1, highestPrecision });
+	return api.dispatch(updateSnap(nextSnap));
+});
+
+export const incrementRotationLane = createThunk("incrementRotationLane", (args: { limit: number }, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
+	const currentRotation = selectRotationLane(api.getState());
+	const rotationStep = selectRotationStep(api.getState());
+	const nextSnap = calculateRotationStep(currentRotation, rotationStep, args.limit);
+	return api.dispatch(updateRotationLane(nextSnap));
+});
+export const decrementRotationLane = createThunk("decrementRotationLane", (args: { limit: number }, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
+	const currentRotation = selectRotationLane(api.getState());
+	const rotationStep = selectRotationStep(api.getState());
+	const nextSnap = calculateRotationStep(currentRotation, -rotationStep, args.limit);
+	return api.dispatch(updateRotationLane(nextSnap));
+});
+
+export const incrementTrackScale = createThunk("incrementTrackScale", (_, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
+	return createIncrementByValuePayloadActionCreator([5, 25], selectTrackScale, updateTrackScale)({ delta: 1 }, api);
+});
+export const decrementTrackScale = createThunk("decrementTrackScale", (_, api: GetShallowThunkAPI<AppThunkApiConfig>) => {
+	return createIncrementByValuePayloadActionCreator([5, 25], selectTrackScale, updateTrackScale)({ delta: -1 }, api);
 });
 
 export const incrementPlaybackRate = createThunk("incrementPlaybackRate", (_, api: GetShallowThunkAPI<AppThunkApiConfig>) => {

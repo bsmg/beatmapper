@@ -1,24 +1,25 @@
 import { createDraftSafeSelector, createSelector } from "@reduxjs/toolkit";
-import { calculateNps, type IWrapBaseObject, TimeProcessor } from "bsmap";
+import { calculateNps, createNJSEvent, type IWrapBaseObject, type IWrapNJSEvent, sortObjectFn, TimeProcessor } from "bsmap";
 import { shallowEqual } from "react-redux";
 
+import { EASING_FNS } from "$/constants/easings.constants";
 import { DEFAULT_GRID } from "$/constants/editor.constants";
 import { calculateVisibleRange } from "$/helpers/editor.helpers";
 import { isLightEffectActive, resolveBasicEventColor, resolveBasicEventEffect } from "$/helpers/events.helpers";
 import { getGridSize } from "$/helpers/song.helpers";
 import { createAppDraftSafeSelector, createAppSelector } from "$/store/helpers/selectors";
 import type { RootState } from "$/store/types";
-import { type App, type BeatmapId, type ILightState, NotePlacementMode, ObjectTool, ObstaclePlacementMode, type SongId, View } from "$/types";
-import { floorToNearest } from "$/utils";
-import { selectNotesEditorTool } from "./beatmap.slice";
+import { type App, type BeatmapId, type ILightState, NotePlacementMode, ObjectType, ObstaclePlacementMode, type SongId, View } from "$/types";
+import { clamp, floorToNearest, lerp, normalize, roundToNearest } from "$/utils";
+import { selectNotesEditorType } from "./beatmap.slice";
 import { selectAllBookmarks } from "./bookmarks.slice";
-import { selectAllBasicEvents, selectAllBasicEventsForTrack, selectAllBoostEvents, selectSelectedEvents } from "./events.slice";
+import { selectAllBasicEvents, selectAllBasicEventsForTrack, selectAllBoostEvents, selectAllNjsEvents, selectSelectedEvents } from "./events.slice";
 import { selectEventsEditorBeatsPerZoomLevel } from "./lightshow.slice";
-import { selectCursorPosition, selectDuration } from "./navigation.slice";
-import { selectAllBombNotes, selectAllColorNotes, selectAllObstacles, selectSelectedObjects } from "./objects.slice";
-import { selectBpm, selectEditorOffset, selectEventTracksForEnvironment, selectSongById } from "./songs.slice";
+import { selectCursorPosition, selectDuration, selectHighestPrecision, selectWindowSize } from "./navigation.slice";
+import { selectAllArcs, selectAllBombNotes, selectAllChains, selectAllColorNotes, selectAllObstacles, selectSelectedObjects } from "./objects.slice";
+import { selectBpm, selectEditorOffset, selectEventTracksForEnvironment, selectJumpSpeed, selectSongById } from "./songs.slice";
 import { selectTimescale } from "./timeline.slice";
-import { selectUserObstaclePlacementMode } from "./user.slice";
+import { selectUserObstacleExtendedLanes, selectUserObstaclePlacementMode } from "./user.slice";
 
 export const selectTimeProcessor = createDraftSafeSelector([selectBpm, selectTimescale], (bpm, timeline) => {
 	return new TimeProcessor(bpm, timeline, 0);
@@ -31,8 +32,8 @@ export const selectTimeForBeat = createAppDraftSafeSelector([selectTimeProcessor
 	return timeProcessor.toRealTime(beat) + offset;
 });
 
-export const selectCursorPositionInBeats = createSelector([selectTimeProcessor, selectCursorPosition, selectEditorOffset], (timeProcessor, cursorPosition, offset) => {
-	return timeProcessor.toBeatTime(cursorPosition - offset);
+export const selectCursorPositionInBeats = createSelector([selectTimeProcessor, selectCursorPosition, selectEditorOffset, selectHighestPrecision], (timeProcessor, cursorPosition, offset, highestPrecision) => {
+	return roundToNearest(timeProcessor.toBeatTime(cursorPosition - offset), highestPrecision);
 });
 export const selectDurationInBeats = createSelector([selectTimeProcessor, selectDuration], (timeProcessor, duration) => {
 	if (duration === null) return null;
@@ -40,6 +41,27 @@ export const selectDurationInBeats = createSelector([selectTimeProcessor, select
 });
 export const selectEditorOffsetInBeats = createSelector([selectTimeProcessor, selectEditorOffset], (timeProcessor, offset) => {
 	return timeProcessor.toBeatTime(offset);
+});
+
+function getJumpSpeed(events: IWrapNJSEvent[], i: number) {
+	while (i >= 0 && events[i].previous) i--;
+	return i >= 0 ? events[i].value : 0;
+}
+export const selectCurrentJumpSpeed = createSelector([selectJumpSpeed, selectAllNjsEvents, selectCursorPositionInBeats, selectEditorOffsetInBeats], (baseJumpSpeed, njsEvents, currentTime, editorOffsetInBeats) => {
+	const events = [createNJSEvent({ time: -editorOffsetInBeats, value: 0, previous: 1, easing: 0 }), ...njsEvents].sort(sortObjectFn);
+	// when we reach the last event, return its value (no interpolation necessary).
+	if (currentTime >= events[events.length - 1].time) return baseJumpSpeed + getJumpSpeed(events, events.length - 1);
+
+	const i = events.findIndex((ev) => ev.time > currentTime);
+	// cache the previous value (necessary for extend events)
+	const prevValue = getJumpSpeed(events, i - 1);
+	// when previous is active, extend the value derived from the previous event (no interpolation necessary).
+	if (events[i].previous === 1) return baseJumpSpeed + prevValue;
+
+	const progress = clamp(normalize(currentTime, events[i - 1].time, events[i].time));
+	const easingFn = EASING_FNS[events[i].easing];
+	// interpolate from the previous value
+	return baseJumpSpeed + lerp(prevValue, events[i].value, easingFn(progress));
 });
 
 export const selectNotePlacementMode = createAppSelector(selectSongById, (song) => {
@@ -54,15 +76,15 @@ export const selectObstaclePlacementMode = createAppSelector(selectSongById, sel
 export const selectNoteGridSize = createAppSelector(selectSongById, (song) => {
 	return getGridSize(song);
 });
-export const selectObstacleGridSize = createAppSelector(selectSongById, selectObstaclePlacementMode, (song, obstaclePlacementMode) => {
-	const visualGridSize = { ...DEFAULT_GRID, numCols: 8, numRows: 5, rowOffset: -0.5 };
-	if (obstaclePlacementMode === ObstaclePlacementMode.VISUAL) return getGridSize(song, visualGridSize);
-	return getGridSize(song);
+export const selectObstacleGridSize = createAppSelector(selectSongById, selectObstaclePlacementMode, selectUserObstacleExtendedLanes, (song, obstaclePlacementMode, extendedLanes) => {
+	const extendedGridSize = { ...DEFAULT_GRID, numCols: DEFAULT_GRID.numCols + extendedLanes * 2 };
+	if (obstaclePlacementMode === ObstaclePlacementMode.VISUAL) return getGridSize(song, { ...extendedGridSize, numRows: 5, rowOffset: -0.5 });
+	return getGridSize(song, { ...extendedGridSize });
 });
 
-export const selectGridSize = createAppSelector(selectNotesEditorTool, selectNoteGridSize, selectObstacleGridSize, (tool, noteGrid, obstacleGrid) => {
+export const selectGridSize = createAppSelector(selectNotesEditorType, selectNoteGridSize, selectObstacleGridSize, (tool, noteGrid, obstacleGrid) => {
 	switch (tool) {
-		case ObjectTool.OBSTACLE: {
+		case ObjectType.OBSTACLE: {
 			return obstacleGrid;
 		}
 		default: {
@@ -74,6 +96,10 @@ export const selectGridSize = createAppSelector(selectNotesEditorTool, selectNot
 export const selectEventsEditorStartAndEndBeat = createSelector(selectCursorPositionInBeats, selectEventsEditorBeatsPerZoomLevel, (cursorPositionInBeats, beatsPerZoomLevel) => {
 	const startBeat = floorToNearest(cursorPositionInBeats ?? 0, beatsPerZoomLevel);
 	return { startBeat: startBeat, numOfBeatsToShow: beatsPerZoomLevel, endBeat: startBeat + beatsPerZoomLevel };
+});
+
+export const selectActiveWindowSize = createAppSelector([selectWindowSize, selectEventsEditorBeatsPerZoomLevel, (_1, view?: View) => view], (windowSize, beatsPerZoomLevel, view) => {
+	return view === View.LIGHTSHOW ? beatsPerZoomLevel : windowSize;
 });
 
 export const selectNoteDensity = createSelector(selectAllColorNotes, selectDuration, (notes, duration) => {
@@ -88,7 +114,7 @@ function createVisibleObjectsSelector<T extends IWrapBaseObject>(selector: <Stat
 			const cursor = timescale(cursorPositionInBeats ?? 0);
 			return objects.filter((x) => {
 				const time = timescale(x.time);
-				const numOfBeatsBeforeGrid = timescale(("duration" in x && typeof x.duration === "number" ? x.duration : 0) + 0.01);
+				const numOfBeatsBeforeGrid = timescale(("duration" in x && typeof x.duration === "number" ? x.duration : "tailTime" in x && typeof x.tailTime === "number" ? x.tailTime - x.time : 0) + 0.01);
 				const [closeLimit, farLimit] = calculateVisibleRange(cursor, numOfBeatsInRange, includeSpaceBeforeGrid ? numOfBeatsBeforeGrid + numOfBeatsInRange : numOfBeatsBeforeGrid);
 				return time > closeLimit && time < farLimit;
 			});
@@ -100,6 +126,8 @@ function createVisibleObjectsSelector<T extends IWrapBaseObject>(selector: <Stat
 export const selectAllVisibleNotes = createVisibleObjectsSelector(selectAllColorNotes);
 export const selectAllVisibleBombs = createVisibleObjectsSelector(selectAllBombNotes);
 export const selectAllVisibleObstacles = createVisibleObjectsSelector(selectAllObstacles);
+export const selectAllVisibleArcs = createVisibleObjectsSelector(selectAllArcs);
+export const selectAllVisibleChains = createVisibleObjectsSelector(selectAllChains);
 
 export const selectCurrentLightStateForTrack = createAppDraftSafeSelector([selectEventsEditorStartAndEndBeat, selectEventTracksForEnvironment, (state, _songId: SongId, _beatmapId: BeatmapId, trackId: number) => selectAllBasicEventsForTrack(state, trackId)], ({ startBeat }, tracks, events): ILightState => {
 	const basicEventsInWindow = events.filter((event) => event.time <= startBeat);
@@ -119,11 +147,17 @@ export const selectSelectedBeatmapEntities = createAppSelector([selectSelectedOb
 		notes: view === View.BEATMAP ? objects.notes : undefined,
 		bombs: view === View.BEATMAP ? objects.bombs : undefined,
 		obstacles: view === View.BEATMAP ? objects.obstacles : undefined,
+		arcs: view === View.BEATMAP ? objects.arcs : undefined,
+		chains: view === View.BEATMAP ? objects.chains : undefined,
 		basicEvents: view === View.LIGHTSHOW ? events.basicEvents : undefined,
 		boostEvents: view === View.LIGHTSHOW ? events.boostEvents : undefined,
+		njsEvents: view === View.LIGHTSHOW ? events.njsEvents : undefined,
 	};
 });
 
-export const selectBeatmapEntities = createAppSelector([selectAllColorNotes, selectAllBombNotes, selectAllObstacles, selectAllBasicEvents, selectAllBoostEvents, selectAllBookmarks], (notes, bombs, obstacles, basicEvents, boostEvents, bookmarks): App.IBeatmapEntities => {
-	return { notes, bombs, obstacles, basicEvents, boostEvents, bookmarks };
-});
+export const selectBeatmapEntities = createAppSelector(
+	[selectAllColorNotes, selectAllBombNotes, selectAllObstacles, selectAllArcs, selectAllChains, selectAllBasicEvents, selectAllBoostEvents, selectAllNjsEvents, selectAllBookmarks],
+	(notes, bombs, obstacles, arcs, chains, basicEvents, boostEvents, njsEvents, bookmarks): App.IBeatmapEntities => {
+		return { notes, bombs, obstacles, arcs, chains, basicEvents, boostEvents, njsEvents, bookmarks };
+	},
+);

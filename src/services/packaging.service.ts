@@ -2,10 +2,13 @@ import { typeByExtension } from "@std/media-types/type-by-extension";
 import { extname } from "@std/path/extname";
 import { toPascalCase } from "@std/text/to-pascal-case";
 import {
+	assignTimelineRotations,
 	type BeatmapFileType,
 	compatibilityCheck,
+	convertV4Rotation,
 	createAudioData,
 	createBeatmap,
+	createRotationLaneLookup,
 	type ILoadOptions,
 	type InferBeatmapVersion,
 	type ISaveOptions,
@@ -70,9 +73,10 @@ export interface MapArchiveContents {
 
 export interface ImportMapArchiveOptions {
 	loadOptions?: Omit<ILoadOptions<BeatmapFileType, InferBeatmapVersion>, "preprocess" | "postprocess">;
+	forceCompatibility?: boolean;
 }
 
-export async function importMapArchive(archive: Uint8Array, audioContext: AudioContext, { loadOptions }: ImportMapArchiveOptions): Promise<MapArchiveContents> {
+export async function importMapArchive(archive: Uint8Array, audioContext: AudioContext, { loadOptions, forceCompatibility }: ImportMapArchiveOptions): Promise<MapArchiveContents> {
 	const unzipped = await new Promise<Unzipped>((resolve, reject) =>
 		unzip(archive, (err, data) => {
 			if (err) return reject(err);
@@ -97,30 +101,49 @@ export async function importMapArchive(archive: Uint8Array, audioContext: AudioC
 
 	const beatmaps = await Promise.all(
 		info.difficulties.map(async (infoBeatmap) => {
+			let beatmapId = "Unnamed";
+			let lightshowId = "Unnamed";
+
 			const [difficultyContents, lightshowContents] = await Promise.all([
 				await yieldValue(getFileFromArchive(unzipped, [infoBeatmap.filename])).then(({ data }) => {
-					const beatmapId = resolveBeatmapIdFromFilename(infoBeatmap.filename);
-					infoBeatmap.filename = `${beatmapId}.beatmap.dat`;
+					beatmapId = resolveBeatmapIdFromFilename(infoBeatmap.filename);
 					return loadDifficulty(JSON.parse(decoder.decode(data)), null, loadOptions);
 				}),
 				await yieldValue(getFileFromArchive(unzipped, [infoBeatmap.lightshowFilename]))
 					.then(({ data }) => {
-						const lightshowId = resolveBeatmapIdFromFilename(infoBeatmap.lightshowFilename);
-						infoBeatmap.lightshowFilename = `${lightshowId}.lightshow.dat`;
+						lightshowId = resolveBeatmapIdFromFilename(infoBeatmap.lightshowFilename);
 						return loadLightshow(JSON.parse(decoder.decode(data)), null, loadOptions);
 					})
 					.catch(() => {
-						const beatmapId = resolveBeatmapIdFromFilename(infoBeatmap.filename);
-						infoBeatmap.lightshowFilename = `${beatmapId}.lightshow.dat`;
+						lightshowId = beatmapId;
 						return { lightshow: null };
 					}),
 			]);
 
+			if (forceCompatibility) {
+				if (difficultyContents.difficulty.rotationEvents.length) {
+					const laneAt = createRotationLaneLookup(difficultyContents.difficulty.rotationEvents);
+					assignTimelineRotations(difficultyContents.difficulty.colorNotes, laneAt, true);
+					assignTimelineRotations(difficultyContents.difficulty.bombNotes, laneAt, true);
+					assignTimelineRotations(difficultyContents.difficulty.obstacles, laneAt, true);
+					assignTimelineRotations(difficultyContents.difficulty.arcs, laneAt, true);
+					assignTimelineRotations(difficultyContents.difficulty.chains, laneAt, true);
+					assignTimelineRotations(difficultyContents.lightshow.waypoints, laneAt, true);
+					if (lightshowContents.lightshow) {
+						assignTimelineRotations(lightshowContents.lightshow.waypoints, laneAt, true);
+					}
+				}
+				difficultyContents.difficulty.rotationEvents = [];
+			}
+
+			infoBeatmap.filename = `${beatmapId}.beatmap.dat`;
+			infoBeatmap.lightshowFilename = `${lightshowId}.lightshow.dat`;
+
 			return createBeatmap({
 				version: difficultyContents.version,
+				filename: `${beatmapId}.beatmap.dat`,
 				difficulty: difficultyContents.difficulty,
-				filename: infoBeatmap.filename,
-				lightshowFilename: infoBeatmap.lightshowFilename,
+				lightshowFilename: `${lightshowId}.lightshow.dat`,
 				lightshow: lightshowContents.lightshow ?? difficultyContents.lightshow,
 				customData: difficultyContents.customData,
 			});
@@ -140,7 +163,7 @@ export async function importMapArchive(archive: Uint8Array, audioContext: AudioC
 }
 
 export async function importMapArchiveToFilestore(archive: Uint8Array, audioContext: AudioContext, filestore: BeatmapFilestore, { currentSongIds = [], readonly, ...options }: ImportMapArchiveOptions & { currentSongIds?: SongId[] } & Parameters<typeof deserializeInfoContents>[1]): Promise<App.ISong> {
-	const { songFile, coverArtFile, info, audioData, beatmaps } = await importMapArchive(archive, audioContext, options);
+	const { songFile, coverArtFile, info, audioData, beatmaps } = await importMapArchive(archive, audioContext, { ...options, forceCompatibility: true });
 
 	const song = deserializeInfoContents(info, { readonly });
 
@@ -169,9 +192,10 @@ export async function importMapArchiveToFilestore(archive: Uint8Array, audioCont
 export interface ExportMapArchiveOptions {
 	version: InferBeatmapVersion | null;
 	saveOptions?: Omit<ISaveOptions<BeatmapFileType, InferBeatmapVersion>, "preprocess" | "postprocess">;
+	forceCompatibility?: boolean;
 }
 
-export async function exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }: MapArchiveContents, { version, saveOptions }: ExportMapArchiveOptions): Promise<File> {
+export async function exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }: MapArchiveContents, { version, saveOptions, forceCompatibility }: ExportMapArchiveOptions): Promise<File> {
 	const zippable: Zippable = {};
 	const format = saveOptions?.format ?? 2;
 
@@ -198,6 +222,50 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 	for (const beatmap of beatmaps) {
 		const beatmapVersion = resolveImplicitVersion<"difficulty">(beatmap, version, (v) => v);
 
+		if (forceCompatibility) {
+			if (infoVersion !== 2) {
+				delete info.customData._editors;
+				for (const beatmap of info.difficulties) {
+					delete beatmap.customData._colorLeft;
+					delete beatmap.customData._colorRight;
+					delete beatmap.customData._difficultyLabel;
+					delete beatmap.customData._editorOffset;
+					delete beatmap.customData._envColorLeft;
+					delete beatmap.customData._envColorLeftBoost;
+					delete beatmap.customData._envColorRight;
+					delete beatmap.customData._envColorRightBoost;
+					delete beatmap.customData._envColorWhite;
+					delete beatmap.customData._envColorWhiteBoost;
+					delete beatmap.customData._obstacleColor;
+				}
+			}
+			if (infoVersion !== 4) {
+				delete info.customData.editors;
+				for (const beatmap of info.difficulties) {
+					delete beatmap.customData.colorLeft;
+					delete beatmap.customData.colorRight;
+					delete beatmap.customData.difficultyLabel;
+					delete beatmap.customData.editorOffset;
+					delete beatmap.customData.envColorLeft;
+					delete beatmap.customData.envColorLeftBoost;
+					delete beatmap.customData.envColorRight;
+					delete beatmap.customData.envColorRightBoost;
+					delete beatmap.customData.envColorWhite;
+					delete beatmap.customData.envColorWhiteBoost;
+					delete beatmap.customData.obstacleColor;
+				}
+			}
+
+			if (beatmapVersion !== 2) {
+				delete beatmap.difficulty.customData._bookmarks;
+				delete beatmap.lightshow.customData._bookmarks;
+			}
+			if (beatmapVersion !== 3) {
+				delete beatmap.difficulty.customData.bookmarks;
+				delete beatmap.lightshow.customData.bookmarks;
+			}
+		}
+
 		requirements[beatmap.filename] = [];
 
 		try {
@@ -210,11 +278,9 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 			...saveOptions,
 			preprocess: [
 				(data, version) => {
-					if (version && version < 3) {
-						data.arcs = [];
-					}
 					if (version && version < 4) {
 						data.bpmEvents = createBpmEventsFromAudioData(audioData);
+						convertV4Rotation({ ...beatmap, difficulty: data });
 					}
 					return createBeatmap({ ...beatmap, difficulty: data });
 				},
@@ -225,7 +291,14 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 		if (beatmapVersion === 4) {
 			const serialLightshow = saveLightshow(beatmap.lightshow, beatmapVersion, {
 				...saveOptions,
-				preprocess: [(data) => createBeatmap({ ...beatmap, lightshow: data })],
+				preprocess: [
+					(data) => {
+						if (version && version < 4) {
+							convertV4Rotation({ ...beatmap, lightshow: data });
+						}
+						return createBeatmap({ ...beatmap, lightshow: data });
+					},
+				],
 			});
 			zippable[beatmap.lightshowFilename] = encoder.encode(JSON.stringify(serialLightshow, null, format));
 		}
@@ -244,7 +317,13 @@ export async function exportMapArchive({ songFile, coverArtFile, info, audioData
 				return {
 					...data,
 					difficulties: data.difficulties.map((infoBeatmap) => {
-						return { ...infoBeatmap, customData: deepAssign(infoBeatmap.customData, { _requirements: ensureArray(requirements[infoBeatmap.filename]) }) };
+						return {
+							...infoBeatmap,
+							customData: deepAssign(infoBeatmap.customData, {
+								requirements: version === 4 ? ensureArray(requirements[infoBeatmap.filename] ?? []) : undefined,
+								_requirements: version !== 4 ? ensureArray(requirements[infoBeatmap.filename] ?? []) : undefined,
+							}),
+						};
 					}),
 				};
 			},
@@ -270,5 +349,5 @@ export async function exportMapArchiveFromFilestore(song: App.ISong, filestore: 
 		...Object.keys(song.difficultiesById).map((beatmapId) => filestore.loadBeatmapContents(songId, beatmapId)),
 	]);
 
-	return exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }, options);
+	return exportMapArchive({ songFile, coverArtFile, info, audioData, beatmaps }, { ...options, forceCompatibility: true });
 }

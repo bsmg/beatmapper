@@ -7,181 +7,175 @@ prev: manual/navigation
 next: manual/events
 ---
 
-After loading a map, you'll be tossed into the **“Beatmap” view**. 
-This view allows you to add _notes_, _mines_, and _obstacles_ to your map (AKA all the stuff you interact with in-game):
+After loading a map, you'll be tossed into the “Beatmap” view.
+This view allows you to add interactive objects to your map (like notes, obstacles, and sliders):
 
 ![](../../../media/images/notes-view.png)
 
-The main area is taken up by a 3D representation of the notes in your song. You'll see the **placement grid** in the center; 
+The main area is taken up by a 3D representation of the notes in your song. You'll see the **placement grid** in the center;
 these 12 squares represent the possible positions for notes and other elements.
 
 ## Placing Notes
 
-**Notes** are the foundational building blocks of your map. You can slice them with your sabers in the corresponding direction to score points.
+**Notes** are the foundational building blocks of your map. Notes come in _two_ colors and _nine_ directions, corresponding to which saber and angle they need to be struck with to score points.
 
 ![](../../../media/images/left-note.png)
 
-To place a note, click on the corresponding square in the _placement grid_:
+You can select color and direction using the right sidebar. Then, you simply left click on a corresponding square in the _placement grid_ to place a note, and right click to delete them:
 
 ![](../../../media/images/place-block.gif)
 
-Notes can be placed in 8 cardinal directions, as well as a directionless "face" note. 
-Notes also come in two colors, corresponding to which saber they need to be struck with. You can select color and direction using the right sidebar:
-
-![](../../../media/images/place-notes.gif)
-
-You'll be changing color and direction quite a lot while mapping, so a number of conveniences are provided. First, you can use **keyboard shortcuts**:
-
-- To switch between red and blue notes, you can press the <Shortcut>R</Shortcut> and <Shortcut>B</Shortcut> keys (or the <Shortcut>1</Shortcut> and <Shortcut>2</Shortcut> keys). 
-  You can also press <Shortcut>tab</Shortcut> to move forward between tools (including bombs and obstacles, which we'll learn about shortly), 
-  or <Shortcut>shift + tab</Shortcut> to move backwards between tools.
-- To select a note direction, you can use the letters <Shortcut>w+a+s+d</Shortcut>. 
-  For example, you'd press <Shortcut>w</Shortcut> to select an "up" direction note. For diagonals, you can hold multiple keys: to select a top-left note, press <Shortcut>w + a</Shortcut> at the same time.
-
-You can swap the color of an existing note by clicking on it with the **middle mouse button**:
+You can swap the color of an existing note by clicking on it with the _middle mouse button_:
 
 ![](../../../media/images/alter-note-color.gif)
 
-You can **click and drag** to dynamically select a note direction. This is my personal favourite way to place notes:
+> [!tip]
+> You can also middle click the "Color Note" tool (or toggle <Shortcut>1</Shortcut> repeatedly) to swap the active color for newly-placed objects.
+
+You can left click and drag to dynamically set a note's direction. This is my personal favorite way to place notes:
 
 ![](../../../media/images/drag-direction.gif)
 
-Finally, you can hold down <Shortcut>ALT</Shortcut> and scroll up/down to alter the angle offset of the note in 15-degree increments:
+Finally, you can hold down <Shortcut>Alt</Shortcut> and scroll up/down to alter the direction of the note in-place,
+or <Shortcut>Alt+Shift</Shortcut> and scroll to adjust the _angle offset_ in 15-degree increments:
 
 ![](../../../media/images/alter-note-angle.gif)
 
 ## Placing Bombs
 
-Unlike notes, **bombs** are meant to be evasive objects, and will deplete your health when they collide with your sabers. 
+Unlike notes, **bombs** are meant to be evasive objects, and will deplete your health when they collide with your sabers.
 
 ![](../../../media/images/bomb.png)
 
-A bomb doesn't have an associated color or direction, but otherwise they work just like notes.
-
-You can select them from the right sidebar, or press <Shortcut>3</Shortcut> to select them. 
-You can also cycle through tools with <Shortcut>tab</Shortcut> and <Shortcut>shift + tab</Shortcut>.
+A bomb doesn't have an associated color or direction, but otherwise they inherit the same placement controls as notes; left click to place, right click to delete.
 
 ## Placing Obstacles
 
-Obstacles are a bit different - they deplete your health when your head collides with them, 
-encouraging the player to physically dodge or crouch in order to avoid them.
+**Obstacles** deplete your health when your head collides with them, encouraging players to physically dodge or crouch in order to avoid them.
 
 ![](../../../media/images/obstacle.png)
 
-To create an obstacle, simply click and drag across the cells of the placement grid.
+To create an obstacle, simply click any cell on the grid, scroll the cursor to a new position, and release the click over a new cell to commit placement.
 
 ![](../../../media/images/place-obstacle.gif)
+
+After placing an obstacle, you can resize the duration by holding down <Shortcut>Alt</Shortcut> and scrolling up/down:
+
+![](../../../media/images/alter-obstacle-duration.gif)
 
 ### Obstacle Placement Modes
 
 Three unique placement behaviors are available for obstacles, which you can swap between via the Controls tab of the [Settings](/docs/manual/navigation#app-settings) menu:
 
-![](../../../media/images/free-obstacle-placement.gif)
+![](../../../media/images/obstacle-placement-modes.gif)
 
-- For "Legacy" placement mode, you will be restricted to placement of full-height and crouch-height walls (as shown above). Useful if you're targeting legacy map formats.
-- For "Modern" placement mode, obstacles may be placed freely *within the constraints of the default placement grid*. If you're coming from the official editor, this mode should feel right at home.
-- For "Visual" placement mode, the placement grid will be re-adjusted to match the vanilla boundaries for obstacle placement. 
-  This mode also adds two additional columns to each side, just for good measure.
+- For "Legacy" placement mode, you will be restricted to placement of full-height and crouch-height walls (based on legacy formats and workflows).
+- For "Modern" placement mode, obstacles may be placed freely _within the constraints of the default placement grid_.
+- For "Visual" placement mode, the placement grid will be re-adjusted to match the vanilla boundaries for obstacle placement.
 
 > [!warning]
 > It's worth noting that full support for free obstacles will only be available for the latest map format (v4 and above).
-> For legacy formats that don't offer the necessary support for this feature, Mapping Extensions will be used to allow your obstacles to appear with the correct position and scale.
-> This also means that **Mapping Extensions will be required for viewing free obstacles in legacy map formats.**
+> For legacy formats that don't offer the necessary support for this feature, **Mapping Extensions** will be used to allow your obstacles to appear with the correct position and scale.
+
+You may have also noticed the "extended lanes" field within the Settings menu.
+This setting will attach extra columns for all obstacle placement modes, which is useful for creating decorative walls that fall outside of the standard play area.
 
 > [!note]
-> For all placement modes, you may notice the inability to create a "dodge" obstacle that obstructs line of sight across the two center lanes. 
-> This is an intentional design choice, which primarily serves as a safety precaution for players. 
+> For all placement modes, you may notice the inability to create a "dodge" obstacle that obstructs line of sight across the two center lanes.
+> This is an intentional design choice, which primarily serves as a safety precaution for players.
 
-### Tweaking Duration
+## Placing Sliders
 
-By default, obstacles will be **4 beats long**.
+There are two types of _sliders_ available within the editor that introduce special mechanics at two points along a given curve:
 
-You can resize them after placing the obstacle by holding down <Shortcut>ALT</Shortcut> and scrolling up/down:
+**Arcs** are cosmetic trails that will attach to your sabers as they approach the cursor position (as indicated by their change in opacity).
+These are primarily used to represent sustained sounds or telegraph specific motions.
 
-![](../../../media/images/alter-obstacle-duration.gif)
+![](../../../media/images/arc.png)
 
-> [!note]
-> This control respects the "snapping interval" selected in the bottom-left. If you wish to have more precision around obstacle duration, you can tweak this control.
+**Chains**, on the other hand, create a sequence of _links_ attached to a color note that will award points as they come into contact with your sabers.
+These are primarily used to represent burst-like sounds in place of legacy slider patterns.
 
-You can also change obstacle duration by clicking to select it, and using the "Change duration" button in the side panel:
+![](../../../media/images/chain.png)
 
-![](../../../media/images/prompt-obstacle-duration.gif)
+The placement controls for both slider types are very similar to obstacles: left click to start placing, scroll to change the length, and release to commit placement.
+
+![](../../../media/images/place-arc.gif)
+
+The selected direction will determine the _tail direction_ for arcs, but will not affect placement behavior for chains.
 
 > [!tip]
-> When you change the duration of an obstacle, it sets the new default duration, so that the next new obstacle you create will be the same size. 
-> This allows you to quickly place multiple obstacles of the same length.
+> If you're wondering why the Arc and Chain tools do not indicate the active color, this is by design.
+> When the head or tail of a slider overlaps with the position of a color note, the slider will inherit the color and direction from the overlapping notes at those ends automatically.
 
-## Bulk Editing
+After you place a slider, a set of _control points_ will be exposed, as indicated by the brightly colored cones/spheres, which allow you to modify properties when hovering:
 
-Sometimes, you'll want to perform bulk actions on a collection of notes/bombs/obstacles. 
+![](../../../media/images/place-chain.gif)
+
+- For arcs, holding down <Shortcut>Alt</Shortcut> while scrolling will update the _length multiplier_ of both ends by 0.25 units.
+- For arcs, holding down <Shortcut>Alt</Shortcut> while pressing the direction keys will update the _mid-anchor_ mode:
+  <Shortcut separator="/">W/S</Shortcut> for "straight",
+  <Shortcut separator="/">A</Shortcut> for "clockwise", and
+  <Shortcut separator="/">D</Shortcut> for "counterclockwise".
+- For chains, holding down <Shortcut>Alt</Shortcut> while scrolling will update the _slice count_ of the chain by 1.
+- For chains, holding down <Shortcut>Alt+Shift</Shortcut> while scrolling will update the _squish factor_ of the chain by 0.25 units.
+
+> [!tip]
+> If you need more specificity, you can always modify the properties of sliders to more granular values using the property editor, which we'll cover in a later section.
+
+## Lane Rotations
+
+For beatmaps that set the `360Degree` or `90Degree` characteristic, the current "rotation" value will be applied to all newly-placed objects:
+
+![](../../../media/images/lane-rotation.gif)
+
+Unlike the legacy rotation system, there is no incorporation of a global timeline or customization for "execution time".
+Every object inherits its own absolute "lane rotation" value, which means _any two objects at the same time may have unique rotation values_.
+
+> [!caution]
+> As you may have guessed, this new rotation system is not compatible with the legacy "rotation event" system that some of you may be used to.
+> This means that all rotation events will be destructively converted to the "lane rotation" system by default when importing,
+> and backwards compatibility won't be supported for legacy formats unless all objects can be safely mapped to a global timeline of rotation
+> (no two objects can have different rotations at the exact same time).
+
+> [!warning]
+> Currently, tail lane rotations for slider types are non-functional within the editor.
+> This is by design, as the base game does not currently implement this functionality across its official content or internal systems as of the latest update,
+> and there are no guarantees on whether support will be available in the future (if at all).
+
+## Modifying Objects
+
+Sometimes, you'll want to perform bulk actions on a collection of objects.
 You may wish to copy/paste a section of notes, or delete everything after a certain point, or swap a section horizontally or vertically.
 
-Beatmapper's solution for this problem is called "selections". You can add items to the current selection by **left-clicking** them. Clicking again will _deselect_ the item.
-
-As a convenience, you can also **click and hold** to select (or deselect) many items at once.
+Beatmapper's solution for this problem is called "selections".
+You can toggle items onto the current selection by _left-clicking_ them, or _click and hold_ to select/deselect (or delete) many items at once.
 
 ![Selected items are indicated with a yellow glow](../../../media/images/bulk-select.gif)
 
-To **clear your selection**, press the <Shortcut>Escape</Shortcut> key on your keyboard. You can also toggle between selecting all notes and no notes with <Shortcut>meta + a</Shortcut>.
+To **clear your selection**, press the <Shortcut>Escape</Shortcut> key on your keyboard.
+You can also toggle between selecting all objects and no objects with <Shortcut>Mod+A</Shortcut>,
+or deselect all objects of a specified type by clicking their respective counters (as indicated by a red strikethrough).
 
-> [!tip]
-> Keep an eye on the right side-panel: It updates to reflect the current selection, and offers special actions that can be performed on the current selection.
+![](../../../media/images/notes-selection-panel.png)
 
-To **delete selected items**, you can use the <Shortcut>Delete</Shortcut> key. Alternatively, you can also right-click items to delete them.
+When objects are selected, new actions will be available that let you perform modifications to all selected objects at once:
 
-If you make a mistake deleting items, you can undo with <Shortcut>meta + z</Shortcut>.
+- The leftmost column lets you mirror all selected objects horizontally/vertically across their respective placement grids.
+- The middle column lets you nudge all selected objects forwards/backwards by a given increment (left click for snap interval step, <Shortcut>Mod</Shortcut> + click for window step).
+- The top-right button opens a "property editor" which lets you freely modify the shared properties across all selected objects.
+- The bottom-right button simply deletes all selected objects.
+- For `360Degree` or `90Degree` maps, additional buttons will be available to rotate all selected objects clockwise/counterclockwise by the configured step.
 
-You can **copy and paste** using the standard shortcuts for your operating system:
-
-- <Shortcut>meta + c</Shortcut> to copy
-- <Shortcut>meta + x</Shortcut> to cut (copies to the clipboard and deletes the notes)
-- <Shortcut>meta + v</Shortcut> to paste
-
-### Quick-Select
-
-It can be tedious to drag your mouse over all notes in a given section. To make life easier, you can use the "Quick-select" button in the right side-panel (Keyboard shortcut <Shortcut>q</Shortcut>). 
-This will prompt you to enter a _range of beats_ to select:
-
-![](../../../media/images/quick-select.gif)
-
-The value you enter must be in the form "start-end":
-
-| Valid   | Invalid       |
-| ------- | ------------- |
-| 4-12    | 4 12          |
-| 0-100   | 0 to 100      |
-| 32-64   | 64-32         |
-| 128-256 | 32-64 128-256 |
-
-As a convenience, you can also enter a single number with a modifier (eg. `+64` or`-64`) to select _everything starting or ending from_ a given beat number.
-
-> [!note]
-> When you provide a range, it will _include_ any notes on the start beat, but _exclude_ any notes on the end beat. 
-> While this behaviour might be a bit confusing at first, it's **much** easier to work with, since it means you can copy/paste selections end-to-end without overlaps.
+More actions are available at the very bottom of the right-side panel for history and clipboard operations.
+These can be activated either by clicking the buttons directly or using the standard shortcuts for your operating system.
 
 ## Status Bar Controls
 
-At the very bottom left of the screen, you'll find some numbers and controls for the "Beatmap" view:
+At the very bottom left of the screen, you'll find some exclusive controls for the "Beatmap" view:
 
 ![](../../../media/images/notes-status-bar.png)
 
-- The stat indicators starting from the left of the status bar are for note count, bomb count, obstacle count, and notes-per-second respectively.
-- The first slider controls the "beat depth", which controls the visual spacing between notes.
-- The second slider controls the volume of the "note tick", or "hitsounds". 
-  When the song is playing, a "tick" sound will play when the cursor overlaps with a note on the track, which should give you a better idea for the timings of your notes relative to the song.
-  
-> [!warning]
-> The tick sound may be slightly off-beat; 
-> I believe this is true for all editors, because having the audio and video perfectly synchronized is a devilishly hard challenge. 
-> 
-> **It is not recommended for using the tick sound effect to calculate BPM or offset**; 
-> The BSMG has an [extensive guide](https://bsmg.wiki/mapping/basic-audio#syncing-audio) covering how to accurately come up with BPM and offset. 
->
-> The tick sound effect is designed with a single purpose in mind: to give you a sense of the rhythm of your notes, to make sure they align with key elements in the song.
+Starting from the left, the set of 5 indicators represent the total counts for each associated object type: notes, bombs, obstacles, arcs, and chains.
 
-## Next Steps
-
-This guide has only scratched the surface of what you can do in Beatmapper! 
-After you've had some practice with the editor, it is recommended that you check out the full list of [keyboard shortcuts](/docs/shortcuts) to learn the full suite of controls.
-
-Next up, we'll be looking at the **"Lightshow" view**, to learn about creating a custom lightshow.
+The slider controls the "beat depth", which controls the visual spacing of the beats across markers and objects to give you better clarity for denser sections of your map.

@@ -14,8 +14,21 @@ export const Section = styled("div", {
 
 export const Column = styled("div", {
 	base: hstack.raw({
-		justify: { base: "center", _first: "flex-start", _last: "flex-end" },
+		width: "fit-content",
+		justify: "space-between",
 		flex: 1,
-		gap: { base: 1, _first: 4, _last: 4 },
+		gap: 4,
 	}),
+});
+
+export const Group = styled("div", {
+	base: hstack.raw({
+		justify: { _first: "flex-start", _last: "flex-end" },
+	}),
+	variants: {
+		size: {
+			sm: { gap: 1 },
+			md: { gap: 4 },
+		},
+	},
 });

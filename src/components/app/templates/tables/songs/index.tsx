@@ -1,8 +1,8 @@
-import { useListCollection } from "@ark-ui/react/collection";
+import { createListCollection } from "@ark-ui/react/collection";
 import { Link } from "@tanstack/react-router";
-import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { createColumnHelper, type StockFeatures, stockFeatures, useTable } from "@tanstack/react-table";
 import { ArrowRightToLineIcon } from "lucide-react";
-import { Fragment, useCallback } from "react";
+import { Fragment, useMemo } from "react";
 
 import { CoverArtFile } from "$/components/app/compositions";
 import { Button, DataTable, Select, Spinner } from "$/components/ui/compositions";
@@ -16,7 +16,7 @@ import { HStack, styled } from "$:styled-system/jsx";
 import { center } from "$:styled-system/patterns";
 import SongsDataTableActions from "./actions";
 
-const helper = createColumnHelper<App.ISong>();
+const helper = createColumnHelper<StockFeatures, App.ISong>();
 
 interface Props {
 	songId: SongId;
@@ -40,10 +40,12 @@ function Beatmaps({ songId }: Props) {
 	const selectedBeatmap = useAppSelector((state) => selectSelectedBeatmap(state, songId));
 	const beatmaps = useAppSelector((state) => selectBeatmaps(state, songId));
 
-	const { collection } = useListCollection({
-		initialItems: Object.keys(beatmaps),
-		itemToString: (beatmapId) => beatmaps[beatmapId].customLabel ?? beatmapId,
-	});
+	const collection = useMemo(() => {
+		return createListCollection({
+			items: Object.keys(beatmaps),
+			itemToString: (beatmapId) => beatmaps[beatmapId]?.customLabel ?? beatmapId,
+		});
+	}, [beatmaps]);
 
 	return <Select collection={collection} value={[selectedBeatmap.toString()]} onValueChange={(details) => dispatch(updateSelectedBeatmap({ songId, beatmapId: details.value[0] }))} />;
 }
@@ -66,9 +68,9 @@ function SongsDataTable() {
 	const songs = useAppSelector(selectAllSongs);
 	const isProcessingImport = useAppSelector(selectProcessingImport);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: force rerender when songs change
-	const getColumns = useCallback(
-		() => [
+	const table = useTable({
+		features: stockFeatures,
+		columns: helper.columns([
 			helper.accessor((data) => resolveSongId(data), {
 				id: "cover",
 				size: 40,
@@ -93,14 +95,8 @@ function SongsDataTable() {
 				header: () => "Actions",
 				cell: (ctx) => <Actions songId={ctx.getValue()} />,
 			}),
-		],
-		[songs],
-	);
-
-	const table = useReactTable({
-		columns: getColumns(),
+		]),
 		data: songs,
-		getCoreRowModel: getCoreRowModel(),
 	});
 
 	return (

@@ -1,0 +1,49 @@
+diff --git a/esm/beatmap/helpers/core/arc.js b/esm/beatmap/helpers/core/arc.js
+index e4fa9400543849866d56b3597d54399b0645b58a..cfda9e0f77d85bd257e0bdc91eac18630b5a5024 100755
+--- a/esm/beatmap/helpers/core/arc.js
++++ b/esm/beatmap/helpers/core/arc.js
+@@ -7,8 +7,15 @@ export function mirrorArcMidAnchor(midAnchor) {
+     return cycle([SliderMidAnchorMode.CLOCKWISE, SliderMidAnchorMode.COUNTER_CLOCKWISE], midAnchor);
+ }
+ export function midAnchorCondition(arc) {
+-    return (arc.midAnchor !== SliderMidAnchorMode.STRAIGHT &&
++    const angleDifference = lowestDifferenceMod(
++        resolveNoteAngle(arc.direction),
++        resolveNoteAngle(arc.tailDirection),
++        360,
++    );
++    return (
++        arc.midAnchor !== SliderMidAnchorMode.STRAIGHT &&
+         arc.direction !== NoteDirection.ANY &&
+-        arc.posX === arc.posX &&
+-        nearEqual(lowestDifferenceMod(resolveNoteAngle(arc.direction), resolveNoteAngle(arc.tailDirection), 360), 180));
++        (arc.posX === arc.tailPosX || arc.posY === arc.tailPosY) &&
++        (nearEqual(angleDifference, 0) || nearEqual(angleDifference, 180))
++    );
+ }
+diff --git a/esm/beatmap/schema/v1/compat/difficulty.js b/esm/beatmap/schema/v1/compat/difficulty.js
+index d47b1e0c83e4e257108a8afa4f571a5dbf57feb4..e91efc0dd50027d4de600e8c42a661193f22a6c1 100755
+--- a/esm/beatmap/schema/v1/compat/difficulty.js
++++ b/esm/beatmap/schema/v1/compat/difficulty.js
+@@ -28,7 +28,7 @@ export function compatDifficulty(bm, options) {
+         !!bm.lightshow.lightTranslationEventBoxGroups.length ||
+         !!bm.lightshow.fxEventBoxGroups.length ||
+         !!bm.lightshow.basicEventTypesWithKeywords.list.length;
+-    if (hasIncompat && !hasME) {
++    if (hasIncompat) {
+         if (options.throwOn.incompatibleObject) {
+             throw new Error('Beatmap is not compatible with v1');
+         }
+diff --git a/esm/beatmap/schema/v3/compat/difficulty.js b/esm/beatmap/schema/v3/compat/difficulty.js
+index 0496adc3d4d347016a1501486cd3963fe28f3044..fd793945e84cc6a4def66750c231e6069748a09b 100755
+--- a/esm/beatmap/schema/v3/compat/difficulty.js
++++ b/esm/beatmap/schema/v3/compat/difficulty.js
+@@ -20,7 +20,7 @@ export function compatDifficulty(bm, options) {
+         }
+     }
+     const hasIncompat = !!bm.difficulty.njsEvents.length;
+-    if (hasIncompat && !hasME) {
++    if (hasIncompat) {
+         if (options.throwOn.incompatibleObject) {
+             throw new Error('Beatmap is not compatible with v3');
+         }

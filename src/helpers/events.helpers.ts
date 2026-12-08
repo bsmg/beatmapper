@@ -1,4 +1,4 @@
-import { type EnvironmentName, type IBasicTrack, type ITrackDefinitions, type IWrapBasicEvent, type IWrapColorBoostEvent, isBasicBtsTrack, isBasicCarTrack, isBasicFloatValueTrack, isBasicIntValueTrack, isBasicLightTrack, isBasicNoneTrack, isBasicToggleTrack } from "bsmap";
+import { type EnvironmentName, type IBasicTrack, type ITrackDefinitions, type IWrapBasicEvent, type IWrapColorBoostEvent, type IWrapNJSEvent, isBasicBtsTrack, isBasicCarTrack, isBasicFloatValueTrack, isBasicIntValueTrack, isBasicLightTrack, isBasicNoneTrack, isBasicToggleTrack } from "bsmap";
 
 import { BasicTrackMirror, BasicTrackOrder } from "$/constants";
 import { BasicEventEffect, EventColor } from "$/types";
@@ -34,13 +34,18 @@ export function isBoostEvent<T extends IWrapColorBoostEvent>(data: unknown): dat
 	if (typeof data !== "object" || !data) return false;
 	return "toggle" in data;
 }
+export function isNJSEvent<T extends IWrapNJSEvent>(data: unknown): data is T {
+	if (typeof data !== "object" || !data) return false;
+	return "previous" in data;
+}
 export function resolveTrackIdForEvent(data: unknown) {
 	if (isBasicEvent(data)) return data.type;
 	if (isBoostEvent(data)) return 5;
+	if (isNJSEvent(data)) return 1000;
 	throw new Error("Invalid event data.", { cause: data });
 }
 
-export function resolveEventId<T extends Pick<IWrapBasicEvent, "time" | "type"> | Pick<IWrapColorBoostEvent, "time" | "toggle">>(x: T) {
+export function resolveEventId<T extends Pick<IWrapBasicEvent, "time" | "type"> | Pick<IWrapColorBoostEvent, "time" | "toggle"> | Pick<IWrapNJSEvent, "time" | "previous">>(x: T) {
 	return `${resolveTrackIdForEvent(x)}/${x.time}`;
 }
 
@@ -122,17 +127,21 @@ export const { serialize: serializeBasicEventValue, deserialize: deserializeBasi
 	},
 });
 
-export function sortBasicTracks<T extends { id: number }>(environment: EnvironmentName) {
-	const order = BasicTrackOrder[environment];
+export function sortEventTracks<T extends { id: number }>(environment: EnvironmentName) {
+	const universal = [5, 14, 15, 100, 1000];
+	const order = BasicTrackOrder[environment] ?? [];
 
-	if (!order) return () => 0;
+	const getPriority = (id: number) => {
+		const envIndex = order.indexOf(id);
+		if (envIndex !== -1) return envIndex;
+		const stdIndex = universal.indexOf(id);
+		if (stdIndex !== -1) return order.length + 1000 + stdIndex;
+		return order.length;
+	};
 
 	return (a: T, b: T) => {
-		const indexA = order.indexOf(a.id);
-		const indexB = order.indexOf(b.id);
-
-		const priorityA = indexA === -1 ? Infinity : indexA;
-		const priorityB = indexB === -1 ? Infinity : indexB;
+		const priorityA = getPriority(a.id);
+		const priorityB = getPriority(b.id);
 
 		return priorityA - priorityB;
 	};

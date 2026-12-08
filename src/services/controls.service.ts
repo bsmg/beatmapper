@@ -1,216 +1,123 @@
+import type { HotkeyStore } from "@ark-ui/react/hotkeys";
 import { type Camera, Object3D, Vector3, type Vector3Tuple } from "three";
 
-export class Controls {
+interface Options {
 	camera: Camera;
-	speed: number;
-	initialPosition: Vector3Tuple;
-	enabled: boolean;
-	pitchObject: Object3D;
-	yawObject: Object3D;
-	velocity: Vector3;
-	moveDirections: Record<string, boolean>;
-	time: number;
+	hotkeys: HotkeyStore;
+	initialPosition?: Vector3Tuple;
+	speed?: number;
+	isEnabled: () => boolean;
+}
 
-	constructor(camera: Camera, initialPosition: Vector3Tuple = [0, 0, 0], speed = 1) {
-		this.camera = camera;
-		this.speed = speed;
-		this.initialPosition = initialPosition;
+export class Controls {
+	#camera: Camera;
+	#hotkeys: HotkeyStore;
+	#speed: number;
+	#initialPosition: Vector3Tuple;
+	#pitchObject: Object3D;
+	#yawObject: Object3D;
+	#velocity: Vector3;
+	#time: number;
+	#isEnabled: () => boolean;
 
-		this.enabled = false;
+	constructor({ camera, hotkeys, initialPosition = [0, 0, 0], speed = 1, isEnabled }: Options) {
+		this.#camera = camera;
+		this.#hotkeys = hotkeys;
+		this.#speed = speed;
+		this.#initialPosition = initialPosition;
+		this.#isEnabled = isEnabled;
 
 		camera.rotation.set(0, 0, 0);
 
-		this.pitchObject = new Object3D();
-		this.pitchObject.add(this.camera);
+		this.#pitchObject = new Object3D();
+		this.#pitchObject.add(this.#camera);
 
-		this.yawObject = new Object3D();
-		this.yawObject.position.set(...this.initialPosition);
-		this.yawObject.add(this.pitchObject);
+		this.#yawObject = new Object3D();
+		this.#yawObject.position.set(...this.#initialPosition);
+		this.#yawObject.add(this.#pitchObject);
 
-		this.velocity = new Vector3();
-		this.moveDirections = {};
-
-		window.addEventListener("mousemove", this.handleMouseMove);
-		window.addEventListener("keydown", this.handleKeydown);
-		window.addEventListener("keyup", this.handleKeyup);
-
-		this.time = window.performance.now();
+		this.#velocity = new Vector3();
+		this.#time = window.performance.now();
 	}
 
-	handleKeydown = (event: KeyboardEvent) => {
-		switch (event.key) {
-			case "Shift": {
-				this.enabled = true;
-				return;
-			}
-			case "W":
-			case "ArrowUp": {
-				if (this.enabled) {
-					this.moveDirections.forwards = true;
-				}
-				return;
-			}
-			case "A":
-			case "ArrowLeft": {
-				if (this.enabled) {
-					this.moveDirections.left = true;
-				}
-				return;
-			}
-			case "S":
-			case "ArrowDown": {
-				if (this.enabled) {
-					this.moveDirections.backwards = true;
-				}
-				return;
-			}
-			case "D":
-			case "ArrowRight": {
-				if (this.enabled) {
-					this.moveDirections.right = true;
-				}
-				return;
-			}
-			case "R": {
-				if (this.enabled) {
-					this.moveDirections.up = true;
-				}
-				return;
-			}
-			case "F": {
-				if (this.enabled) {
-					this.moveDirections.down = true;
-				}
-				return;
-			}
+	get enabled() {
+		return this.#isEnabled();
+	}
 
-			case "Backspace": {
-				if (this.enabled) {
-					event.preventDefault();
+	getObject = () => this.#yawObject;
 
-					this.moveDirections.forwards = false;
-					this.moveDirections.backwards = false;
-					this.moveDirections.left = false;
-					this.moveDirections.right = false;
-					this.moveDirections.up = false;
-					this.moveDirections.down = false;
-
-					this.velocity.x = 0;
-					this.velocity.y = 0;
-					this.velocity.z = 0;
-
-					this.yawObject.position.set(...this.initialPosition);
-					this.yawObject.rotation.y = 0;
-					this.pitchObject.rotation.x = 0;
-				}
-
-				return;
-			}
-			default: {
-				return;
-			}
-		}
-	};
-
-	handleKeyup = (event: KeyboardEvent) => {
-		switch (event.key) {
-			case "Shift": {
-				this.enabled = false;
-				this.moveDirections.forwards = false;
-				this.moveDirections.left = false;
-				this.moveDirections.backwards = false;
-				this.moveDirections.right = false;
-				this.moveDirections.up = false;
-				this.moveDirections.down = false;
-				return;
-			}
-			case "W":
-			case "ArrowUp":
-				this.moveDirections.forwards = false;
-				break;
-			case "A":
-			case "ArrowLeft":
-				this.moveDirections.left = false;
-				break;
-			case "S":
-			case "ArrowDown":
-				this.moveDirections.backwards = false;
-				break;
-			case "D":
-			case "ArrowRight":
-				this.moveDirections.right = false;
-				break;
-			case "R":
-				this.moveDirections.up = false;
-				return;
-			case "F":
-				this.moveDirections.down = false;
-				return;
-
-			default:
-				return;
-		}
+	#isCommandActive = (id: string) => {
+		const { commands } = this.#hotkeys.getState();
+		const command = commands.get(id);
+		if (!command) return false;
+		return this.#hotkeys.isPressed(command.hotkey);
 	};
 
 	handleMouseMove = (event: MouseEvent) => {
-		if (!this.enabled) {
-			return;
+		if (this.enabled) {
+			const movementX = event.movementX || 0;
+			const movementY = event.movementY || 0;
+
+			const maxPitch = Math.PI / 2 - 0.01;
+			this.#pitchObject.rotation.x = Math.max(-maxPitch, Math.min(maxPitch, this.#pitchObject.rotation.x - movementY * 0.004));
+			this.#yawObject.rotation.y -= movementX * 0.004;
 		}
-
-		const movementX = event.movementX || 0;
-		const movementY = event.movementY || 0;
-
-		this.pitchObject.rotation.x -= movementY * 0.004;
-		this.yawObject.rotation.y -= movementX * 0.004;
-	};
-
-	getObject = () => {
-		return this.yawObject;
 	};
 
 	update = () => {
-		// Call me on every render loop!
 		const currentTime = performance.now();
-		const delta = (currentTime - this.time) / 1000;
+		const delta = (currentTime - this.#time) / 1000;
 
-		this.velocity.x -= this.velocity.x * 10.0 * delta;
-		this.velocity.y -= this.velocity.y * 10.0 * delta;
-		this.velocity.z -= this.velocity.z * 10.0 * delta;
+		this.#velocity.multiplyScalar(Math.max(0, 1 - 10.0 * delta));
 
-		const SPEED_MULTIPLIER = 200;
-		const distance = SPEED_MULTIPLIER * this.speed * delta;
+		const distance = 200 * this.#speed * delta;
 
-		if (this.moveDirections.forwards) {
-			this.velocity.z -= distance;
-			// Even though this is rotation.x, it affects our Y angle (:/)
-			const pitchAngle = this.pitchObject.rotation.x;
-			const verticalDistance = Math.tan(pitchAngle) * distance;
-			this.velocity.y += verticalDistance;
-		}
-		if (this.moveDirections.backwards) {
-			this.velocity.z += distance;
-			const pitchAngle = this.pitchObject.rotation.x;
-			const verticalDistance = Math.tan(pitchAngle) * distance;
-			this.velocity.y -= verticalDistance;
-		}
-		if (this.moveDirections.left) {
-			this.velocity.x -= distance;
-		}
-		if (this.moveDirections.right) {
-			this.velocity.x += distance;
-		}
-		if (this.moveDirections.down) {
-			this.velocity.y -= distance;
-		}
-		if (this.moveDirections.up) {
-			this.velocity.y += distance;
+		if (this.enabled) {
+			const input = new Vector3();
+			const pitch = this.#pitchObject.rotation.x;
+
+			if (this.#isCommandActive("controls/forwards")) {
+				input.z -= Math.cos(pitch);
+				input.y += Math.sin(pitch);
+			}
+			if (this.#isCommandActive("controls/backwards")) {
+				input.z += Math.cos(pitch);
+				input.y -= Math.sin(pitch);
+			}
+			if (this.#isCommandActive("controls/left")) {
+				input.x -= 1;
+			}
+			if (this.#isCommandActive("controls/right")) {
+				input.x += 1;
+			}
+			if (this.#isCommandActive("controls/down")) {
+				input.y -= 1;
+			}
+			if (this.#isCommandActive("controls/up")) {
+				input.y += 1;
+			}
+
+			if (input.lengthSq() > 0) {
+				input.normalize().multiplyScalar(distance);
+				this.#velocity.add(input);
+			}
+
+			if (this.#isCommandActive("controls/reset")) {
+				this.#velocity.set(0, 0, 0);
+				this.#yawObject.position.set(...this.#initialPosition);
+				this.#yawObject.rotation.y = 0;
+				this.#pitchObject.rotation.x = 0;
+			}
 		}
 
-		const controlContainer = this.getObject();
-		controlContainer.translateX(this.velocity.x * delta);
-		controlContainer.translateY(this.velocity.y * delta);
-		controlContainer.translateZ(this.velocity.z * delta);
+		const speed = this.#velocity.length();
 
-		this.time = currentTime;
+		if (speed > 0) {
+			const container = this.getObject();
+			const direction = this.#velocity.clone().divideScalar(speed);
+			container.translateOnAxis(direction, speed * delta);
+		}
+
+		this.#time = currentTime;
 	};
 }

@@ -19,7 +19,7 @@ function AdvancedSettingsDetails() {
 		<Stack gap={3}>
 			<Module
 				label="Custom Colors"
-				render={() => <ColorScheme toggleable colorScheme={customColors} onColorChange={(key, color, active) => dispatch(updateCustomColors({ songId: sid, changes: { [key]: active ? color : undefined } }))} />}
+				render={() => <ColorScheme toggleable colorScheme={customColors} onColorChange={(key, color, active) => dispatch(updateCustomColors({ songId: sid, changes: { [key]: active ? color : null } }))} />}
 				checked={enabledCustomColors}
 				onCheckedChange={() => dispatch(updateModuleEnabled({ songId: sid, key: "customColors" }))}
 			>
