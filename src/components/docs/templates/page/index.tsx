@@ -1,5 +1,5 @@
 import { ExternalLinkIcon } from "lucide-react";
-import { type PropsWithChildren, useMemo } from "react";
+import { type PropsWithChildren, useEffect, useMemo } from "react";
 
 import { AnchorLink, Prose } from "$/components/ui/compositions";
 import { allDocs } from "$:content";
@@ -18,6 +18,13 @@ function DocsPageLayout({ id }: Props) {
 	if (!entry) {
 		throw new Error("No doc found at this route.");
 	}
+
+	useEffect(() => {
+		const container = document.querySelector("main");
+		return () => {
+			container?.scrollTo({ top: 0 });
+		};
+	});
 
 	return (
 		<Wrapper>

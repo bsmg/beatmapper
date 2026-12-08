@@ -63,16 +63,19 @@ function calculateMarkerJumpTarget(api: GetShallowThunkAPI<AppThunkApiConfig<"ge
 	const state = api.getState();
 	const songId = selectActiveSongId(api.extra.getRouter());
 
-	const cursorPositionInBeats = selectBeatForTime(state, songId, selectCursorPosition(state));
 	const durationInBeats = selectBeatForTime(state, songId, selectDuration(state) ?? 0);
+	const endBeat = Math.floor(durationInBeats);
 
 	const bookmarks = selectAllBookmarks(state);
-	const markers = Array.from(new Set([0, Math.floor(durationInBeats), ...bookmarks.map((b) => b.time)])).sort((a, b) => a - b);
+	const markers = Array.from(new Set([0, endBeat, ...bookmarks.map((b) => b.time)])).sort((a, b) => a - b);
+
+	const cursorPositionInBeats = selectBeatForTime(state, songId, selectCursorPosition(state));
+	const highestPrecision = selectHighestPrecision(state);
 
 	if (direction > 0) {
-		return markers.find((m) => m > cursorPositionInBeats) ?? Math.floor(durationInBeats);
+		return markers.find((m) => m > cursorPositionInBeats + highestPrecision) ?? endBeat;
 	} else {
-		return markers.toReversed().find((m) => m < cursorPositionInBeats) ?? 0;
+		return markers.toReversed().find((m) => m < cursorPositionInBeats - highestPrecision) ?? 0;
 	}
 }
 

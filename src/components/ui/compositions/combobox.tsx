@@ -152,7 +152,7 @@ export function Combobox({ collection: original, value, onValueCreate, onValueCh
 	);
 
 	return (
-		<Builder.Root {...rest} collection={collection} onInputValueChange={handleInputChange} onOpenChange={handleOpenChange} value={selectedValue} onValueChange={handleValueChange} allowCustomValue={creatable}>
+		<Builder.Root {...rest} collection={collection} onInputValueChange={handleInputChange} onOpenChange={handleOpenChange} value={selectedValue} onValueChange={handleValueChange} defaultInputValue={original.stringifyItem(original.find(selectedValue[0])) ?? selectedValue[0]} allowCustomValue={creatable}>
 			{label && <Builder.Label>{label}</Builder.Label>}
 			<Builder.Control className={css({ colorPalette })}>
 				<Builder.Input placeholder={placeholder} />

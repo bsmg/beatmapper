@@ -3,7 +3,17 @@ import { createListenerMiddleware, isAnyOf } from "@reduxjs/toolkit";
 import type { AudioSample } from "$/services/audio.service";
 import { jumpToBeat, jumpToTime, leaveEditor, pausePlayback, startPlayback, stopPlayback, tick, updateCursorPosition } from "$/store/actions";
 import { selectActiveSongId, selectActiveView } from "$/store/helpers/route.helpers";
-import { selectBeatForTime, selectCursorPosition, selectEventsEditorBeatsPerZoomLevel, selectEventsEditorWindowLock, selectPlaybackRate, selectPlaying, selectTimeForBeat, selectTimeProcessor } from "$/store/selectors";
+import {
+	selectBeatForTime,
+	selectCursorPosition,
+	selectDurationInBeats, // <-- replace with your song/track duration-in-beats selector
+	selectEventsEditorBeatsPerZoomLevel,
+	selectEventsEditorWindowLock,
+	selectPlaybackRate,
+	selectPlaying,
+	selectTimeForBeat,
+	selectTimeProcessor,
+} from "$/store/selectors";
 import type { AppDispatch, AppExtraArgs, RootState } from "$/store/types";
 import { View } from "$/types";
 import { floorToNearest } from "$/utils";
@@ -43,14 +53,21 @@ export default function createPlaybackMiddleware({ songSample, extra }: Options)
 			const { lastBeat, currentBeat } = action.payload;
 
 			const state = api.getState();
-			const beatsPerZoomLevel = selectEventsEditorBeatsPerZoomLevel(state);
 			const songId = selectActiveSongId(api.extra.getRouter());
+			const durationInBeats = selectDurationInBeats(state, songId);
+
+			if (selectPlaying(state) && durationInBeats != null && currentBeat >= durationInBeats) {
+				api.dispatch(pausePlayback());
+				return;
+			}
+
 			const view = selectActiveView(api.extra.getRouter());
 
 			if (view === View.LIGHTSHOW && selectEventsEditorWindowLock(state)) {
 				const currentBeatTime = selectTimeForBeat(state, songId, currentBeat);
 				const lastBeatTime = selectTimeForBeat(state, songId, lastBeat);
 
+				const beatsPerZoomLevel = selectEventsEditorBeatsPerZoomLevel(state);
 				const windowForLastBeat = floorToNearest(lastBeat, beatsPerZoomLevel);
 				const windowForCurrentBeat = floorToNearest(currentBeat, beatsPerZoomLevel);
 

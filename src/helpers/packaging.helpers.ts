@@ -112,7 +112,6 @@ export function createInfoEditorData(data: Omit<App.ISong, "id">) {
 		version: version,
 		editorSettings: {
 			id: createSongId(data),
-			readonly: data.demo,
 			createdAt: data.createdAt,
 			lastOpenedAt: data.lastOpenedAt,
 			lastOpenedBeatmapId: data.selectedDifficulty,
@@ -252,7 +251,7 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 				return acc;
 			}, {});
 
-			const { id, readonly, createdAt, lastOpenedAt, lastOpenedBeatmapId, modSettings } = getEditorSettings(data);
+			const { id, createdAt, lastOpenedAt, lastOpenedBeatmapId, modSettings } = getEditorSettings(data);
 
 			return createAppSong({
 				id: id,
@@ -268,7 +267,7 @@ export const { serialize: serializeInfoContents, deserialize: deserializeInfoCon
 				coverArtFilename: data.coverImageFilename,
 				difficultiesById: beatmapsById,
 				colorSchemesById: colorSchemesById,
-				demo: readonly ?? options.readonly,
+				demo: options.readonly,
 				createdAt: createdAt,
 				lastOpenedAt: lastOpenedAt,
 				selectedDifficulty: lastOpenedBeatmapId,
