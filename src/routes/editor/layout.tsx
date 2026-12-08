@@ -9,7 +9,7 @@ import { AppStore } from "$/_setup";
 import { EditorSidebar } from "$/components/app/templates/editor";
 import { MDX } from "$/components/ui/atoms";
 import { AnchorLink, List, Shortcut, Toaster } from "$/components/ui/compositions";
-import { leaveEditor, startLoadingMap, updateAnnouncements, updateCursorPosition } from "$/store/actions";
+import { leaveEditor, startLoadingMap, updateAnnouncements, updateCursorPosition, updateRotationLane } from "$/store/actions";
 import { selectAnnouncements, selectEditorOffset } from "$/store/selectors";
 import type { View } from "$/types";
 import { allPrompts } from "$:content";
@@ -37,6 +37,8 @@ async function syncEditorLifecycle(cause: "enter" | "stay" | "leave", params: { 
 		if (cause !== "stay") {
 			AppStore.instance.dispatch(updateCursorPosition(selectEditorOffset(AppStore.instance.getState(), params.sid)));
 		}
+
+		AppStore.instance.dispatch(updateRotationLane(0));
 
 		lastParams = params;
 	};
