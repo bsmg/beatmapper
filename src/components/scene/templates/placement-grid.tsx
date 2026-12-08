@@ -104,6 +104,7 @@ function EditorPlacementGrid({ ...rest }: ComponentProps<"group">) {
 		grid,
 		cursorPositionInBeats,
 		selectedType,
+		selectedDirection,
 		shouldLockCursor,
 		onCellPointerDown: (_, _ctx, { type }) => {
 			if (selectionMode) return;

@@ -1,5 +1,6 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { createMachine, type MachineSchema, type Service } from "@zag-js/core";
+import type { NoteDirection } from "bsmap";
 
 import { BLOCK_CELL_SIZE } from "$/components/scene/constants";
 import { type IGrid, type IGridCell, NotePlacementMode, type ObjectType, type ObstaclePlacementMode } from "$/types";
@@ -23,6 +24,7 @@ export interface PlacementGridSchema extends MachineSchema {
 		grid: IGrid;
 		cursorPositionInBeats: number;
 		selectedType: ObjectType;
+		selectedDirection: NoteDirection;
 		shouldLockCursor: (type: ObjectType | null) => boolean;
 		onPointerUp?: (event: PointerEvent, payload: Pick<IPlacementContext, "anchorBeat" | "cellDownAt" | "cellOverAt" | "direction" | "time" | "duration">, cached: { type: ObjectType | null }) => void;
 		onCellPointerDown?: (event: ThreeEvent<PointerEvent>, payload: Pick<IPlacementContext, "anchorBeat" | "cellDownAt" | "time" | "duration">, cached: { type: ObjectType | null }) => void;
@@ -164,8 +166,9 @@ export const machine = createMachine<PlacementGridSchema>({
 				if (!currentMouseDownAt) return;
 
 				const notePlacementMode = prop("notePlacementMode");
+				const selectedDirection = prop("selectedDirection");
 				const usePrecisionPlacement = notePlacementMode === NotePlacementMode.EXTENSIONS && isModKeyPressed(pointerEvent as PointerEvent);
-				const currentDir = resolveNoteDirectionForPlacementMode(currentMouseDownAt, { x: (pointerEvent as PointerEvent).pageX, y: (pointerEvent as PointerEvent).pageY }, { usePrecisionPlacement });
+				const currentDir = resolveNoteDirectionForPlacementMode(currentMouseDownAt, { x: (pointerEvent as PointerEvent).pageX, y: (pointerEvent as PointerEvent).pageY }, { usePrecisionPlacement, selectedDirection });
 
 				if (currentDir !== context.get("direction")) {
 					context.set("direction", currentDir);

@@ -27,7 +27,7 @@ export function resolvePositionForGridObject<T extends IWrapGridObject>(data: T,
 
 export function resolveRotationForNote<T extends Pick<IWrapBaseNote, "direction">>(data: T) {
 	if (isExtendedCoordinate(data.direction)) {
-		return convertDegreesToRadians(180 - (data.direction % 1000));
+		return convertDegreesToRadians(-(data.direction % 1000));
 	}
 	const angleOffset = isColorNote(data) ? data.angleOffset : 0;
 	return convertDegreesToRadians(resolveNoteAngle(data.direction) + angleOffset);
